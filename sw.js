@@ -2,7 +2,7 @@
 // Shell (index.html, manifest, icons): network first with a 3 s limit, cache as fallback.
 // Data files (books, Qur'an text): cache first, each stored under a fingerprint of its content (H, written at build time),
 // in a cache that survives app updates; after a content change only the changed files are fetched again.
-const V='aq-shell-eabdea80d3',C='aq-data';
+const V='aq-shell-9ca8a5c5e6',C='aq-data';
 const H={"data/ajurri.json": "f6b87b6847", "data/books.json": "a6f6707121", "data/ibnkathir.json": "27c38103af", "data/quran.json": "df2f7078f2", "data/tibyan.json": "d1ca87cceb"};
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const base=()=>new URL(self.registration.scope).pathname;

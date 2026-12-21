@@ -35,6 +35,6 @@ try{
     res('#'+route,r&&r.n>0&&!/تعذّر/.test(r.txt)&&!r.over&&!errs.length,r?(r.n?'':'nothing rendered ')+(r.over?'horizontal overflow ':'')+errs.join(' | '):'no answer');
     await shot(route.slice(0,14));
   }
-  for(const [name,code] of steps){errs.length=0;const v=await ev(code);await W(900);res('step '+name,!errs.length,JSON.stringify(v)+' '+errs.join(' | '));await shot('step-'+name)}
+  for(const [name,code] of steps){errs.length=0;if(code==='OFFLINE'){await call('Network.enable');await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:-1,uploadThroughput:-1});res('step offline',true);continue}if(code==='RELOAD'){await call('Page.reload',{});await W(3000);res('step reload',true);continue}const v=await ev(code);await W(900);res('step '+name,!errs.length,JSON.stringify(v)+' '+errs.join(' | '));await shot('step-'+name)}
 }catch(e){res('browser run',false,String(e))}
 console.log(failed?failed+' check(s) failed':'all checks passed');done(failed?1:0);
