@@ -1,0 +1,36 @@
+# Build the installable app (GitHub Pages) from the artifact page in site/.  usage: python3 -I pwa_build.py <site dir> <repo dir>
+import sys, os, shutil, hashlib, json
+SITE, OUT = sys.argv[1], sys.argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.makedirs(OUT + '/data', exist_ok=True)
+page = open(SITE + '/index.html', encoding='utf-8').read()
+head = '''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F2E8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)">
+<meta name="description" content="كتب الأئمة في تعظيم القرآن، وورد التلاوة، والحفظ والمراجعة">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أهل القرآن"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+'''
+open(OUT + '/index.html', 'w', encoding='utf-8').write(head + page + '\n</body></html>\n')
+hashes = {}
+for f in sorted(os.listdir(SITE + '/data')):
+    shutil.copy(SITE + '/data/' + f, OUT + '/data/' + f)
+    hashes['data/' + f] = hashlib.sha1(open(SITE + '/data/' + f, 'rb').read()).hexdigest()[:10]
+for f in ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png']:
+    shutil.copy(HERE + '/icons/' + f, OUT + '/' + f)
+json.dump({"name": "أهل القرآن", "short_name": "أهل القرآن", "lang": "ar", "dir": "rtl", "start_url": "./#home", "scope": "./", "display": "standalone",
+           "background_color": "#F7F2E8", "theme_color": "#2B2620", "description": "كتب الأئمة في تعظيم القرآن، وورد التلاوة، والحفظ والمراجعة",
+           "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]},
+          open(OUT + '/manifest.webmanifest', 'w'), ensure_ascii=False, indent=1)
+ver = hashlib.sha1((open(OUT + '/index.html', 'rb').read()) + json.dumps(hashes).encode()).hexdigest()[:10]
+sw = open(HERE + '/sw_template.js').read().replace('__VER__', ver).replace('__HASHES__', json.dumps(hashes))
+open(OUT + '/sw.js', 'w').write(sw)
+# keep the build sources in the repo
+os.makedirs(OUT + '/src/icons', exist_ok=True)
+for f in ['parse.py', 'check.mjs', 'pwa_build.py', 'sw_template.js']:
+    shutil.copy(HERE + '/' + f, OUT + '/src/' + f)
+shutil.copy(SITE + '/index.html', OUT + '/src/page.html')
+for f in os.listdir(HERE + '/icons'): shutil.copy(HERE + '/icons/' + f, OUT + '/src/icons/' + f)
+print('built', OUT, 'version', ver)
