@@ -27,9 +27,17 @@ html,body{background:var(--bg);color:var(--ink);overflow-x:hidden}
 @supports (overflow:clip){html,body{overflow-x:clip}}
 body{margin:0;font-family:var(--f-ui);font-size:15px;line-height:1.6}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.i{width:var(--is,22px);height:var(--is,22px);flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.i.flip{transform:scaleX(-1)}
+.i.sm{--is:1.05em;stroke-width:2;vertical-align:-.15em}
+.i.on{fill:currentColor}
+.tick{display:inline-flex;align-items:center;gap:4px}
+.tick .i:not(.sm){--is:24px;stroke-width:2.2}
+.rlist .n .i{--is:1.1em;color:var(--accent)}
+body.reading-route #looks{display:none}
 #app{direction:rtl}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-main{padding-block:20px calc(96px + env(safe-area-inset-bottom,0px))}
+main{padding-block:12px calc(100px + env(safe-area-inset-bottom,0px))}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -45,13 +53,35 @@ h3{font-family:var(--f-ui);font-weight:600;font-size:.95rem}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spacer{flex:1}
 
-/* header */
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:12px;min-height:52px}
-.brand{font-family:var(--f-display);font-size:1.25rem;text-decoration:none;color:var(--ink)}
-.nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
-.nav a{text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:var(--pill);font-size:.9rem}
-.nav a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+/* top bar: the app's name on the five sections, a way back on everything under them; settings and account at the end.
+   It owns the notch: sticky at the very top with the safe-area inset as its own padding. */
+.bar{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:env(safe-area-inset-top,0px);transition:transform .2s}
+.bar::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--line);opacity:0;transition:opacity .2s}
+.bar.lined::after{opacity:1}
+.bar.away{transform:translateY(-100%)}
+.bar .wrap{display:flex;align-items:center;gap:4px;height:54px}
+.bar .brand,.bar .back{margin-inline-end:auto}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--f-display);font-weight:500;font-size:1.3rem;line-height:1;text-decoration:none;color:var(--ink);min-width:0}
+.brand .i{--is:30px;color:var(--gold);stroke-width:1.3}
+.back{display:flex;align-items:center;gap:2px;min-height:44px;padding-inline-end:10px;margin-inline-start:-8px;text-decoration:none;color:var(--accent);font-weight:500;min-width:0;max-width:70%}
+.back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back .i{--is:26px}
+.tb{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--pill);background:transparent;color:var(--muted);text-decoration:none}
+.tb[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+@media (hover:hover){.tb:hover{color:var(--ink);background:var(--sunk)}}
+
+/* tab bar: the five sections, under the thumb; hidden while reading (the reading has its own bar) */
+.tabs{position:fixed;inset:auto 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.tabs{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);max-width:520px;padding-inline:max(4px,env(safe-area-inset-left,0px)) max(4px,env(safe-area-inset-right,0px))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 7px;min-height:58px;box-sizing:border-box;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:500;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.tabs .pill{display:grid;place-items:center;width:56px;height:30px;border-radius:var(--pill);transition:background-color .15s}
+.tabs .i{--is:23px}
+.tabs a[aria-current="page"]{color:var(--accent)}
+.tabs a[aria-current="page"] .pill{background:var(--accent-soft)}
+.tabs a[aria-current="page"] .i{stroke-width:2}
+body.reading-route .tabs{display:none}
+@media (prefers-reduced-motion:reduce){.bar,.tabs .pill{transition:none}}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r2);border:1px solid var(--edge);background:transparent;color:var(--accent);font-weight:500;text-decoration:none}
@@ -114,7 +144,7 @@ textarea{width:100%;box-sizing:border-box;resize:vertical;line-height:1.8;font-f
 .crumb a{color:var(--accent);text-decoration:none}
 .reading h1{font-family:var(--f-body);font-weight:700;font-size:1.45rem;line-height:1.6;margin:6px 0 4px}
 .reading .part{font-family:var(--f-ui);font-size:.85rem;color:var(--gold)}
-.reading p{margin:0 0 .9em}
+.reading p{margin:0 0 .9em;overflow-wrap:anywhere}
 .reading p.hd{font-weight:700;color:var(--ink)}
 .q{font-family:var(--f-quran);font-size:1.08em;color:var(--ink)}
 .q::before{content:"﴿";color:var(--gold);padding-inline-end:.15em}
@@ -148,8 +178,9 @@ textarea{width:100%;box-sizing:border-box;resize:vertical;line-height:1.8;font-f
 
 /* bottom bar for a reading */
 .abar{position:fixed;inset:auto 0 0;z-index:8;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transition:transform .2s}
-.abar .wrap{display:flex;gap:6px;align-items:center;min-height:58px;flex-wrap:wrap;padding-block:6px}
-.abar .btn{min-height:42px}
+.abar .wrap{display:flex;gap:6px;align-items:center;min-height:58px;flex-wrap:nowrap;padding-block:6px}
+.abar .btn{min-height:42px;flex:none}
+@media (max-width:360px){.abar .wrap{gap:4px}.abar .btn{padding:0 10px}.abar .ib{min-width:40px;padding:0 4px}}
 .abar.away{transform:translateY(100%)}
 .progress{position:absolute;inset:-3px 0 auto;height:3px;background:transparent}
 .progress i{display:block;height:100%;background:var(--accent);width:0}
@@ -201,7 +232,7 @@ mark.hl{background:var(--gold-soft);color:inherit;border-radius:2px;padding:0 1p
 .hlbar .wrap{justify-content:center}
 .hlbar .row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--float);padding:6px;width:max-content;max-width:100%;margin:0 auto;pointer-events:auto;gap:6px}
 .hlbar .btn{min-height:40px;padding:0 12px}
-.sheetx{position:fixed;inset:auto 0 0;z-index:30;background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--float);padding-block:14px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto}
+.sheetx{position:fixed;inset:auto 0 0;z-index:30;background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--float);padding-block:14px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;max-height:80dvh;overflow:auto}
 .sheetx .seg{flex-wrap:wrap;border-radius:var(--r2)}
 .backpill{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--ink);color:var(--bg);border:0;border-radius:var(--pill);min-height:40px;padding:0 16px;box-shadow:var(--float)}
 .ib{min-width:44px;padding:0 8px;font-family:var(--f-body);font-weight:700}
@@ -215,28 +246,58 @@ mark.hl{background:var(--gold-soft);color:inherit;border-radius:2px;padding:0 1p
 .linkish{all:unset;cursor:pointer;font-family:var(--f-body);line-height:1.8;color:var(--ink);border-bottom:1px dotted var(--edge)}
 .fnjump{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;padding:0 .2em}
 .copybox{width:100%;min-height:8em}
+/* small marks in the text keep their size but take a finger-sized tap (after their all:unset) */
+.fn,.fnjump,.isnad{position:relative}
+.fn::after,.fnjump::after,.isnad::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%)}
 .take details.more{margin-top:10px}
 </style>
 
 <div id="app" dir="rtl" lang="ar">
   <header class="bar"><div class="wrap">
-    <a class="brand" href="#home">أهل القرآن</a>
-    <nav class="nav" aria-label="الأقسام">
-      <a href="#home" data-n="home">اليوم</a>
-      <a href="#wird" data-n="wird">الورد</a>
-      <a href="#hifz" data-n="hifz">الحفظ</a>
-      <a href="#library" data-n="library">الكتب</a>
-      <a href="#find" data-n="find">بحث</a>
-    </nav>
+    <a class="brand" href="#home" aria-label="أهل القرآن، اليوم"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mark"/></svg><span>أهل القرآن</span></a>
+    <a class="back" href="#home" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg><span></span></a>
+    <button class="tb" type="button" id="looks" aria-label="المظهر وحجم الخط" title="المظهر وحجم الخط"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-type"/></svg></button>
+    <a class="tb" href="#me" data-n="me" aria-label="حسابي والتثبيت" title="حسابي والتثبيت"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg></a>
   </div></header>
   <main class="wrap" id="view"><div class="empty">جارٍ التحميل…</div></main>
+  <nav class="tabs" aria-label="الأقسام"><div class="wrap">
+    <a href="#home" data-n="home"><span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-today"/></svg></span>اليوم</a>
+    <a href="#wird" data-n="wird"><span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wird"/></svg></span>الورد</a>
+    <a href="#hifz" data-n="hifz"><span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hifz"/></svg></span>الحفظ</a>
+    <a href="#library" data-n="library"><span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-books"/></svg></span>الكتب</a>
+    <a href="#find" data-n="find"><span class="pill"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg></span>بحث</a>
+  </div></nav>
 </div>
+<!-- line icons: 24-unit grid, drawn with currentColor strokes (.i sets the stroke); one sprite, used by <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M12 1.6 15.1 4.9H19.1V8.9L22.4 12 19.1 15.1V19.1H15.1L12 22.4 8.9 19.1H4.9V15.1L1.6 12 4.9 8.9V4.9H8.9Z"/><text x="11.7" y="16.6" text-anchor="middle" font-family="Amiri Quran,Noto Naskh Arabic,serif" font-size="12.5" fill="var(--ink)" stroke="none">ق</text></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M2.5 18h19M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M5.3 9.3l1.8 1.8M18.7 9.3l-1.8 1.8M8 21h8"/></symbol>
+  <symbol id="i-wird" viewBox="0 0 24 24"><path d="M12 6.6C10 5 6.8 4.4 3 4.9v12.8c3.8-.5 7 .1 9 1.7 2-1.6 5.2-2.2 9-1.7V4.9c-3.8-.5-7 .1-9 1.7zM12 6.6v12.8"/><path d="M8.5 20.5 12 22l3.5-1.5"/></symbol>
+  <symbol id="i-hifz" viewBox="0 0 24 24"><path d="M12 2.8 14.7 5.5H18.5V9.3L21.2 12 18.5 14.7V18.5H14.7L12 21.2 9.3 18.5H5.5V14.7L2.8 12 5.5 9.3V5.5H9.3Z"/><path d="M9.2 12.2l1.9 1.9 3.8-4"/></symbol>
+  <symbol id="i-books" viewBox="0 0 24 24"><rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="6" width="4" height="14" rx="1"/><path d="M15.3 7.4l3.5-1 3 13.3-3.5 1zM3.5 8h4M9.5 9.5h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.2c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M3 19 8.5 5h1L15 19M5.2 14h7.6M15.5 19l3-7.5h.6l3 7.5M16.6 16.6h4.4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19.5 7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 12.9-5.2M19.5 12a7.5 7.5 0 0 1-12.9 5.2M17.8 3.5v3.6h-3.6M6.2 20.5v-3.6h3.6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V3.5M8 7.5l4-4 4 4M7.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+</defs></svg>
 
 <script>
 'use strict';
 /* ============ helpers ============ */
+// the host page may not say which way the page reads; the whole app is Arabic
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
 const $=s=>document.querySelector(s);
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+// a line icon from the sprite at the end of the page; extra classes after the name (e.g. 'i flip')
+const SVGNS='http://www.w3.org/2000/svg';
+function icon(name,cls){const s=document.createElementNS(SVGNS,'svg');s.setAttribute('class','i'+(cls?' '+cls:''));s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
+  const u=document.createElementNS(SVGNS,'use');u.setAttribute('href','#i-'+name);s.append(u);return s}
 const AD='٠١٢٣٤٥٦٧٨٩';
 const ar=n=>String(n).replace(/\d/g,d=>AD[d]);
 const HAR=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
@@ -273,7 +334,7 @@ async function flush(){if(!syncOn()||syncStop)return;for(const k of [...dirty]){
 // a doc changed here before the first server answer: merge instead of overwriting either side
 function mergeDoc(k,local,remote){local=local||{};remote=remote||{};
   if(k==='reading'){const m={};for(const f of ['r','s','f','n','l','rv'])m[f]=Object.assign({},remote[f]||{},local[f]||{});
-    m.h={};for(const id of new Set([...Object.keys(remote.h||{}),...Object.keys(local.h||{})])){const seen=new Set();const out=[];for(const x of [...((local.h||{})[id]||[]),...((remote.h||{})[id]||[])]){const key=x.slice(0,3).join(',');if(!seen.has(key)){seen.add(key);out.push(x)}}m.h[id]=out}
+    m.h={};for(const id of new Set([...Object.keys(remote.h||{}),...Object.keys(local.h||{})])){const seen=new Set();const out=[];for(const x of [...((local.h||{})[id]||[]),...((remote.h||{})[id]||[])]){const key=x.slice(0,3).join(',');if(!seen.has(key)){seen.add(key);out.push(x)}}m.h[id]=normHL(out,m.rv,id)}
     m.last=local.last||remote.last||null;m.u=Date.now();return m}
   const newer=(local.u||0)>=(remote.u||0)?local:remote,older=newer===local?remote:local;const m=JSON.parse(JSON.stringify(newer));
   if(k==='wird'){const prog=w=>(w.khatmas||0)*605+(w.pos||1);if(prog(older)>prog(m)){m.pos=older.pos;m.khatmas=older.khatmas;m.lastKhatma=older.lastKhatma}
@@ -390,7 +451,7 @@ function installBox(){const box=el('div',{id:'installBox',class:'stack'});if(win
   if(standalone()){box.append(el('p',{class:'muted small'},'التطبيق مثبّت على هذا الجهاز، ويعمل دون اتصال بعد أول فتح.'));return box}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   if(installEvt)box.append(el('div',null,el('button',{class:'btn primary',onclick:async()=>{installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;box.replaceWith(installBox())}},'ثبّت التطبيق')));
-  else box.append(el('p',{class:'muted small'},ios?'للتثبيت على iPhone: افتح الصفحة في Safari، ثم زر المشاركة ⎋، ثم «إضافة إلى الشاشة الرئيسية».':'للتثبيت: من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'));
+  else box.append(el('p',{class:'muted small'},ios?'للتثبيت على iPhone: افتح الصفحة في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».':'للتثبيت: من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'));
   return box}
 function renderMe(){view().replaceChildren(el('h1',null,'حسابي والتثبيت'),el('div',{class:'stack',style:'margin-top:14px'},accountBox(),el('h2',{style:'margin-top:10px'},'التثبيت على الجهاز'),installBox(),el('h2',{style:'margin-top:10px'},'نقل التقدّم'),transferBox()))}
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')};
@@ -401,7 +462,7 @@ const RIDX={};// id -> {b, i}
 async function loadBooks(){if(BOOKS)return BOOKS;const r=await fetch('data/books.json');BOOKS=await r.json();
   for(const b of BOOKS)b.readings.forEach((x,i)=>{RIDX[x.id]={b,i,x}});return BOOKS}
 async function loadBody(key){if(BODY[key])return BODY[key];const r=await fetch('data/'+key+'.json');const a=await r.json();const m={};for(const x of a)m[x.id]=x;BODY[key]=m;return m}
-async function loadQ(){if(Q)return Q;const r=await fetch('data/quran.json');Q=await r.json();for(const x of Q.s)x[0]=x[0].replace(HAR,'');
+async function loadQ(){if(Q)return Q;const r=await fetch('data/quran.json');Q=await r.json();for(const x of Q.s)x[0]=x[0].replace(/\u0627\u0653/g,'\u0622').replace(/\u0671/g,'\u0627').replace(HAR,'');
   Q.len=Q.s.map(s=>s[1].map(a=>a.replace(/\s+/g,'').length));return Q}
 const ORDER=['tibyan','ajurri','ibnkathir'];
 const SHORT={ajurri:'الآجري',tibyan:'النووي',ibnkathir:'ابن كثير'};
@@ -412,10 +473,12 @@ function nextReading(){
   if(last){const rs=last.b.readings;for(let i=last.i+1;i<rs.length;i++)if(!isRead(rs[i].id))return rs[i]}
   for(const k of ORDER){const b=bookOf(k);if(!b)continue;for(const x of b.readings)if(!isRead(x.id))return x}
   return null}
-const readTitle=x=>x.t.replace(/^\[فصل\]\s*/,'فصل: ')+(x.part?' ('+ar(x.part[0])+' من '+ar(x.part[1])+')':'');
+const braces=t=>t.replace(/\{/g,'﴿').replace(/\}/g,'﴾');
+const readTitle=x=>braces(x.t).replace(/^\[فصل\]\s*/,'فصل: ')+(x.part?' ('+ar(x.part[0])+' من '+ar(x.part[1])+')':'');
 
 /* ============ wird (recitation plan) ============ */
-const WPLANS=[[60,'ختمة في شهرين','١٠ صفحات يوميًا'],[30,'ختمة في شهر','جزء يوميًا'],[20,'في عشرين يومًا','نحو ٣٠ صفحة'],[15,'في نصف شهر','جزآن يوميًا'],[10,'في عشرة أيام','٣ أجزاء'],[7,'في أسبوع','نحو ٨٦ صفحة']];
+// the label states the real daily amount: per = ceil(604 / days)
+const WPLANS=[[60,'ختمة في شهرين'],[30,'ختمة في شهر'],[20,'في عشرين يومًا'],[15,'في نصف شهر'],[10,'في عشرة أيام'],[7,'في أسبوع']].map(([d,t])=>[d,t,ar(Math.ceil(604/d))+' صفحة يوميًا']);
 const wPer=()=>S.wird.per||0;
 function pageLabel(p){if(!Q)return 'صفحة '+ar(p);const [s,a]=Q.p[p-1];return 'صفحة '+ar(p)+' · '+Q.s[s-1][0]+' '+ar(a)}
 function juzOfPage(p){if(!Q)return 0;let j=1;const [s,a]=Q.p[p-1];for(let i=0;i<30;i++){const [js,ja]=Q.j[i];if(js<s||(js===s&&ja<=a))j=i+1}return j}
@@ -434,15 +497,20 @@ function seqNext(s,a,order){// next ayah position in memorising order, or null a
   const n=Q.s[s-1][1].length;if(a<n)return [s,a+1];
   const ns=order==='back'?s-1:s+1;if(ns<1||ns>114)return null;return [ns,1]}
 function seqStart(order){return order==='back'?[114,1]:[1,1]}
+// surahs already held whole by a piece (e.g. added as memorised before) are never offered as new
+function knownSurahs(){const by={};for(const p of S.hifz.pieces||[])for(const g of p.segs){const t=by[g[0]]=by[g[0]]||new Set();for(let a=g[1];a<=g[2];a++)t.add(a)}
+  const out=new Set();for(const k in by)if(by[k].size>=Q.s[k-1][1].length)out.add(+k);return out}
+function skipKnown(cur,known){while(cur&&cur[1]===1&&known.has(cur[0]))cur=seqNext(cur[0],Q.s[cur[0]-1][1].length,S.hifz.order);return cur}
 function portion(){// the next new portion from the cursor
-  const H=S.hifz;if(!H.size)return null;const avg=1051;const target=avg*H.size;
-  let cur=H.cursor||seqStart(H.order);const segs=[];let acc=0;let [s,a]=cur;let seg=[s,a,a];
+  const H=S.hifz;if(!H.size)return null;const avg=1051;const target=avg*H.size;const known=knownSurahs();
+  let cur=skipKnown(H.cursor||seqStart(H.order),known);if(!cur)return [];const segs=[];let acc=0;let [s,a]=cur;let seg=[s,a,a];let whole=false;
   while(true){acc+=Q.len[s-1][a-1];seg[2]=a;const n=Q.s[s-1][1].length;
     if(a===n){// end of surah
-      segs.push(seg);const nx=seqNext(s,a,H.order);if(!nx)break;
+      segs.push(seg);const nx=skipKnown(seqNext(s,a,H.order),known);if(!nx)break;
       const nextLen=Q.len[nx[0]-1].reduce((x,y)=>x+y,0);
-      if(acc<target*.6&&acc+nextLen<=target*1.3){[s,a]=nx;seg=[s,a,a];continue}break}
-    if(acc>=target*.9){const rest=Q.len[s-1].slice(a).reduce((x,y)=>x+y,0);if(rest<target*.35){a++;continue}segs.push(seg);break}
+      // a short surah that fits is taken whole, never cut part-way
+      if(acc<target*.6&&acc+nextLen<=target*1.3){[s,a]=nx;seg=[s,a,a];whole=true;continue}break}
+    if(!whole&&acc>=target*.9){const rest=Q.len[s-1].slice(a).reduce((x,y)=>x+y,0);if(rest<target*.35){a++;continue}segs.push(seg);break}
     a++}
   return segs}
 function segName(g){const nm=Q.s[g[0]-1][0];const n=Q.s[g[0]-1][1].length;return g[1]===1&&g[2]===n?'سورة '+nm+' كاملة':nm+' '+ar(g[1])+'–'+ar(g[2])}
@@ -452,7 +520,7 @@ const pieceName=p=>segsName(p.segs);
 const pieceLen=p=>p.segs.reduce((t,g)=>t+Q.len[g[0]-1].slice(g[1]-1,g[2]).reduce((x,y)=>x+y,0),0);
 function addPiece(segs,dueIn,step){const H=S.hifz;const t=dayNum(today());H.pieces.push({id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)),segs,since:today(),step:step||0,due:dayStr(t+(dueIn==null?1:dueIn))})}
 function memorize(){const H=S.hifz;const segs=portion();if(!segs||!segs.length)return;addPiece(segs);
-  const last=segs[segs.length-1];const nx=seqNext(last[0],last[2],H.order);H.cursor=nx||null;H.finished=!nx;
+  const last=segs[segs.length-1];const nx=skipKnown(seqNext(last[0],last[2],H.order),knownSurahs());H.cursor=nx||null;H.finished=!nx;
   if(!H.log)H.log={};H.log[today()]=(H.log[today()]||0)+1;touch('hifz')}
 function dueList(){const t=dayNum(today());return S.hifz.pieces.filter(p=>dayNum(p.due)<=t).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)}
 function gradePiece(id,g){const p=S.hifz.pieces.find(x=>x.id===id);if(!p)return;const t=dayNum(today());
@@ -468,11 +536,27 @@ function importOld(surahNums){// already memorised surahs, split into ~page piec
 /* ============ routing ============ */
 const view=()=>$('#view');
 let route='home';
-function nav(){for(const a of document.querySelectorAll('.nav a')){const n=a.dataset.n;const on=route===n||(n==='library'&&(route.startsWith('b-')||route.startsWith('r-')||['saved','review','notesdoc','log'].includes(route)));if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+const TABS=['home','wird','hifz','library','find'];
+function nav(){for(const a of document.querySelectorAll('.tabs a,.bar a.tb')){const n=a.dataset.n;const on=route===n||(n==='library'&&(route.startsWith('b-')||route.startsWith('r-')||['saved','review','notesdoc','log'].includes(route)));if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  document.body.classList.toggle('reading-route',route.startsWith('r-'));
+  // the five sections show the name; anything under them shows the way back, named after where it leads
+  const up=upOf(route),brand=$('.brand'),back=$('.back');brand.hidden=!!up;back.hidden=!up;
+  if(up){back.href='#'+up[0];back.querySelector('span').textContent=up[1];back.setAttribute('aria-label','رجوع إلى '+up[1])}
+  const bar=$('.bar');bar.classList.remove('away');barLine()}
+function upOf(r){if(TABS.includes(r))return null;
+  if(r.startsWith('r-')){const m=BOOKS&&RIDX[r.slice(2)];return m?['b-'+m.b.key,m.b.title]:['library','الكتب']}
+  if(r.startsWith('b-')||r==='saved')return ['library','الكتب'];
+  if(r==='review'||r==='notesdoc'||r==='log')return ['saved','فوائدي'];
+  return ['home','اليوم']}
+function barLine(){const b=$('.bar');if(b)b.classList.toggle('lined',window.scrollY>4)}
+addEventListener('scroll',barLine,{passive:true});
+$('#looks').addEventListener('click',()=>prefsSheet(route.startsWith('r-')?route.slice(2):null));
+let readTok=0,renderDay=today();
 async function render(){
-  route=(location.hash||'#home').slice(1)||'home';nav();
+  route=(location.hash||'#home').slice(1)||'home';readTok++;renderDay=today();nav();
   const bar=$('.abar');if(bar&&!route.startsWith('r-'))bar.remove();hideBar();closeSheets();const bp=$('.backpill');if(bp)bp.remove();if(typeof wakeCheck==='function')wakeCheck();
   try{await loadBooks()}catch(e){view().replaceChildren(el('div',{class:'empty'},'تعذّر تحميل الكتب. أعد فتح الصفحة.'));return}
+  if(route.startsWith('r-'))nav();// the way back names the book, known once the books are in
   if(route==='home')return renderHome();
   if(route==='wird')return renderWird();
   if(route==='hifz')return renderHifz();
@@ -488,10 +572,13 @@ async function render(){
   if(route.startsWith('r-'))return renderReading(route.slice(2));
   return renderHome()}
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+// left open overnight: a new day redraws the day's sheet (not a reading, and never under the reader's typing)
+const dayCheck=()=>{if(document.visibilityState==='visible'&&today()!==renderDay&&!typing()&&!route.startsWith('r-'))render()};
+document.addEventListener('visibilitychange',dayCheck);addEventListener('pageshow',dayCheck);
 
 /* ============ home ============ */
 function verseOfDay(){// a verse the books themselves quote, chosen by date
-  const all=[];for(const b of BOOKS)for(const x of b.readings)if(x.v)for(const v of x.v)all.push([v,x]);
+  const all=[],seen=new Set();for(const b of BOOKS)for(const x of b.readings)if(x.v)for(const v of x.v){if(seen.has(v[1]))continue;seen.add(v[1]);all.push([[v[0].replace(/\s*⦗[٠-٩]+⦘\s*/g," "),v[1]],x])}
   if(!all.length)return null;const i=dayNum(today())%all.length;return all[i]}
 async function renderHome(){
   const v=view();v.replaceChildren(el('div',{class:'empty'},'…'));
@@ -505,7 +592,7 @@ async function renderHome(){
   // wird
   const w=wirdToday();
   if(!w)sheet.append(el('div',{class:'task'},el('div',{class:'k'},'ورد التلاوة'),el('div',{class:'what'},el('b',null,'لم تضع خطة لوردك بعد'),el('span',{class:'muted small'},'اختر مدة الختمة، ويعرض لك كل يوم من أين تقرأ وإلى أين.')),el('div',{class:'acts'},el('a',{class:'btn',href:'#wird'},'ضع خطة'))));
-  else if(w.left===0)sheet.append(el('div',{class:'task done'},el('div',{class:'k'},'ورد التلاوة'),el('div',{class:'what'},el('b',null,'أتممت ورد اليوم'),el('span',{class:'muted small'},'تبدأ غدًا من '+pageLabel(S.wird.pos||1))),el('div',{class:'acts'},el('span',{class:'tick'},'✓'))));
+  else if(w.left===0)sheet.append(el('div',{class:'task done'},el('div',{class:'k'},'ورد التلاوة'),el('div',{class:'what'},el('b',null,'أتممت ورد اليوم'),el('span',{class:'muted small'},'تبدأ غدًا من '+pageLabel(S.wird.pos||1))),el('div',{class:'acts'},el('span',{class:'tick','aria-label':'تمّ'},icon('check')))));
   else{const op=Q?Q.s[Q.p[w.from-1][0]-1][1][Q.p[w.from-1][1]-1].split(' ').slice(0,6).join(' '):'';
     sheet.append(el('div',{class:'task'},el('div',{class:'k'},'ورد التلاوة · الجزء '+ar(juzOfPage(w.from))),
       el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+ar(w.to-w.from+1)+' صفحة)'),op?el('div',{class:'opening'},op+' …'):null),
@@ -542,13 +629,13 @@ function renderBook(k){const b=bookOf(k);if(!b)return renderLibrary();
   const groups=[];for(const x of b.readings){const top=x.path[0]||x.t;let g=groups[groups.length-1];if(!g||g.t!==top){g={t:top,items:[]};groups.push(g)}g.items.push(x)}
   let n=0;const nx=b.readings.find(x=>!isRead(x.id));
   view().replaceChildren(
-    el('div',{class:'bookhead'},el('div',{class:'crumb'},el('a',{href:'#library'},'الكتب')),el('h1',null,b.title),el('div',null,b.author+' (ت '+ar(b.died)+'هـ)'),el('div',{class:'ed'},b.edition),el('div',{class:'note'},b.note),
-      nx?el('div',null,el('a',{class:'btn primary',href:'#r-'+nx.id},b.readings.some(x=>isRead(x.id))?'تابع: '+readTitle(nx):'ابدأ القراءة')):el('div',{class:'tick'},'✓ أتممت الكتاب')),
+    el('div',{class:'bookhead'},el('h1',null,b.title),el('div',null,b.author+' (ت '+ar(b.died)+'هـ)'),el('div',{class:'ed'},b.edition),el('div',{class:'note'},b.note),
+      nx?el('div',null,el('a',{class:'btn primary',href:'#r-'+nx.id},b.readings.some(x=>isRead(x.id))?'تابع: '+readTitle(nx):'ابدأ القراءة')):el('div',{class:'tick'},icon('check','sm'),'أتممت الكتاب')),
     ...groups.map(g=>el('section',{class:'chap'},groups.length>1?el('h2',null,g.t):null,el('ul',{class:'rlist'},g.items.map(x=>{n++;const sub=x.t===g.t&&!x.part?'مدخل الباب':readTitle(x.t===g.t?Object.assign({},x,{t:''}):x).replace(/^ \(/,'(');
-      return el('li',null,el('a',{href:'#r-'+x.id,class:isRead(x.id)?'read':''},el('span',{class:'n num'},isRead(x.id)?'✓':ar(n)),el('span',{class:'tt'},x.t===g.t?(x.part?'الجزء '+ar(x.part[0])+' من '+ar(x.part[1]):'مدخل الباب'):readTitle(x),S.reading.s[x.id]?el('span',{class:'r'},' ★'):null),el('span',{class:'m',dir:'rtl'},(x.pp[0]?'ص '+ar(x.pp[0])+' · ':'')+ar(mins(x.w))+' د')))})))))}
+      return el('li',null,el('a',{href:'#r-'+x.id,class:isRead(x.id)?'read':''},el('span',{class:'n num'},isRead(x.id)?icon('check','sm'):ar(n)),el('span',{class:'tt'},x.t===g.t?(x.part?'الجزء '+ar(x.part[0])+' من '+ar(x.part[1]):'مدخل الباب'):readTitle(x),S.reading.s[x.id]?el('span',{class:'r','aria-label':'مهم'},' ',icon('star','sm on')):null),el('span',{class:'m',dir:'rtl'},(x.pp[0]?'ص '+ar(x.pp[0])+' · ':'')+ar(mins(x.w))+' د')))})))))}
 
 /* ============ reading ============ */
-const ISNAD_START=/^\s*(?:[٠-٩0-9]+\s*[-–]\s*)?[«"(]?\s*(و?حدثنا|و?حدثني|و?اخبرنا|و?اخبرني|و?ثنا|و?نا|و?انا|و?قال البخاري|و?قال الامام احمد)(?=[\s:،,]|$)/;
+const ISNAD_START=/^\s*(?:[٠-٩0-9]+\s*[-–]\s*)?[«"(]?\s*(و?حدثنا|و?حدثني|و?اخبرنا|و?اخبرني|و?ثنا|و?نا|و?انا|و?قال\s+البخاري|و?قال\s+الامام\s+احمد)(?=[\s:،,]|$)/;
 const GRADE=/(صحيح|حسن|ضعيف|موضوع|منكر|باطل|إسناده|مرسل|موقوف|لا يصح|شاذ)/;
 const APP_URL='https://ahmed-abou-emran.github.io/ahl-quran/';
 // every rendered text node of the open reading, in order: {node, pi, o} — o = offset in the paragraph's source text
@@ -556,6 +643,28 @@ let SEGS=[];const SEGOF=new WeakMap();
 const paraText=p=>p.r.filter(r=>r[0]!=='f').map(r=>r[1]).join('');
 const pretty=t=>t.replace(/\{\s*/g,'﴿').replace(/\s*\}/g,'﴾').replace(/⦗[٠-٩]+⦘/g,'').replace(/[ \t]+/g,' ').trim();
 function seg(pi,o,text){const n=document.createTextNode(text);const s={node:n,pi,o,len:text.length};SEGOF.set(n,s);SEGS.push(s);return n}
+// where a shortened chain ends (raw index into txt), or -1 to show it all. Rules, in order:
+// · the chain ends at the first «قال:/يقول:» that is not followed by another chain word: what follows is speech, never hidden;
+// · the visible part starts at the last «عن/سمعت» before that;
+// · it must name who said it: «عن النبي ﷺ / عن رسول الله / عن أبيه / سمعت رسول الله» step back one link, so the companion shows;
+// · when unsure, hide less.
+const HAR1=new RegExp(HAR.source);
+function foldMap(s){let f='';const at=[];for(let i=0;i<s.length;i++){const c=s[i];if(HAR1.test(c))continue;f+=norm(c);at.push(i)}at.push(s.length);return {f,at}}
+const CHAIN_W='و?(?:حدثنا|حدثني|ثنا|نا|انا|اخبرنا|اخبرني|انبانا|سمعت|عن)(?=[\\s:،,]|$)';
+const CHAIN_AT=new RegExp('^[«"(]?\\s*'+CHAIN_W);
+const CHAIN_ANY=new RegExp('(^|[\\s,،"«(])'+CHAIN_W,'g');
+const SPEECH=/(^|[\s,،])ف?(?:قال|قالت|يقول|تقول)\s*:\s*/g;
+const LINK=/(^|[\s,،"«(])(عن|سمعت|سمع)\s/g;
+const UPSTREAM=/^(?:عن|سمعت|سمع)\s+(?:النبي|نبي|رسول\s+الله|ابيه|ابيها|جده|امه)/;
+function isnadCut(txt){const {f,at}=foldMap(txt);let m;
+  let stop=f.length;SPEECH.lastIndex=0;while((m=SPEECH.exec(f))){if(!CHAIN_AT.test(f.slice(m.index+m[0].length))){stop=m.index+m[1].length;break}}
+  let cut=-1;LINK.lastIndex=0;while((m=LINK.exec(f))&&m.index<stop)cut=m.index+m[1].length;
+  if(cut<0){const m2=/قال:?\s*(قال\s*)?رسول\s/.exec(f);if(m2&&m2.index<=stop)cut=m2.index}
+  if(cut<=0)return -1;
+  const backs=[];CHAIN_ANY.lastIndex=0;while((m=CHAIN_ANY.exec(f))){backs.push(m.index+m[1].length);if(m[0].length===0)CHAIN_ANY.lastIndex++}
+  while(cut>0&&UPSTREAM.test(f.slice(cut))){const prev=backs.filter(b=>b<cut);cut=prev.length?prev[prev.length-1]:-1}
+  return cut>0?at[cut]:-1}
+function setIsnad(b,hid,open){hid.hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'إخفاء الإسناد':'الإسناد…'}
 function paraNodes(p,pi,fnMap,showIsnad){
   // runs: [cls,text]; 'f' = footnote marker. With chains shortened, a paragraph that opens with a chain
   // hides it up to its last link ("عن الصحابي…"), so who said the words stays visible.
@@ -563,8 +672,7 @@ function paraNodes(p,pi,fnMap,showIsnad){
   let hideTo=-1;
   if(!showIsnad&&ISNAD_START.test(norm(plain))){const k=runs.findIndex(r=>r[0]==='h'||r[0]==='q');
     if(k>0){let txt='';const starts=[];for(let i=0;i<k;i++){starts.push(txt.length);txt+=runs[i][0]==='f'?'':runs[i][1]}
-      const re=/(^|[\s,،])(ع[ً-ْ]*ن[ً-ْ]*|سَ?مِ?عْ?تُ?|سَ?مِ?عَ?)\s/g;let m,last=-1;while((m=re.exec(txt)))last=m.index+m[1].length;
-      if(last<0){const m2=/قَ?الَ?:?\s*(قَ?الَ?\s*)?رَ?سُ?و?لُ?\s/.exec(txt);if(m2)last=m2.index}
+      const last=isnadCut(txt);
       if(last>0){let i=0;while(i+1<k&&starts[i+1]<=last)i++;const off=last-starts[i];
         if(runs[i][0]!=='f'&&off>0){const [c,t]=runs[i];runs.splice(i,1,[c,t.slice(0,off)],[c,t.slice(off)]);hideTo=i+1}else hideTo=i}}}
   const lead=[];const hidden=[];const out=[];let o=0;
@@ -574,13 +682,16 @@ function paraNodes(p,pi,fnMap,showIsnad){
       if(i<hideTo&&i===0&&c===''){const m=/^\s*([٠-٩0-9]+\s*[-–]\s*)/.exec(t);if(m){lead.push(seg(pi,o,m[0]));start=o+m[0].length;txt=t.slice(m[0].length)}}
       node=textNode(c,txt,pi,start);o+=t.length}
     if(i<hideTo)hidden.push(node);else out.push(node)});
-  if(hidden.length){const hid=el('span',{hidden:true,class:'isn-text'},hidden.flat());const b=el('button',{class:'isnad',type:'button','aria-expanded':'false',title:'إظهار الإسناد',onclick:()=>{hid.hidden=!hid.hidden;b.setAttribute('aria-expanded',String(!hid.hidden));b.textContent=hid.hidden?'الإسناد…':'إخفاء الإسناد'}},'الإسناد…');return [...lead,b,hid,...out.flat()]}
+  if(hidden.length){const hid=el('span',{hidden:true,class:'isn-text'},hidden.flat());const b=el('button',{class:'isnad',type:'button','aria-expanded':'false',title:'إظهار الإسناد',onclick:()=>setIsnad(b,hid,hid.hidden)},'الإسناد…');return [...lead,b,hid,...out.flat()]}
   return out.flat()}
+// page breaks inside the text look like ⦗٩٣⦘: shown as a small page number, never highlighted.
+// Outside the Qur'an runs, the book's {…} around a verse show as ﴿…﴾ (one character for one, so offsets hold).
+function pgSplit(t,pi,o,br){const nodes=[];let at=o;for(const s of t.split(/(⦗[٠-٩]+⦘)/)){if(!s)continue;
+    if(/^⦗/.test(s))nodes.push(el('span',{class:'pg',title:'بداية صفحة '+s.slice(1,-1)+' من المطبوع'},'['+s.slice(1,-1)+']'));else nodes.push(seg(pi,at,br?braces(s):s));at+=s.length}
+  return nodes}
 function textNode(c,t,pi,o){
-  if(c==='q'){const m=/^(\s*\{\s*)?([\s\S]*?)(\s*\}\s*)?$/.exec(t);const lead=(m[1]||'').length;return el('span',{class:'q'},seg(pi,o+lead,m[2]))}
-  // page breaks inside the text look like ⦗٩٣⦘: shown as a small page number, never highlighted
-  const nodes=[];let at=o;for(const s of t.split(/(⦗[٠-٩]+⦘)/)){if(!s)continue;
-    if(/^⦗/.test(s))nodes.push(el('span',{class:'pg',title:'بداية صفحة '+s.slice(1,-1)+' من المطبوع'},'['+s.slice(1,-1)+']'));else nodes.push(seg(pi,at,s));at+=s.length}
+  if(c==='q'){const m=/^(\s*\{\s*)?([\s\S]*?)(\s*\}\s*)?$/.exec(t);const lead=(m[1]||'').length;return el('span',{class:'q'},...pgSplit(m[2],pi,o+lead,false))}
+  const nodes=pgSplit(t,pi,o,true);
   if(c==='r')return el('span',{class:'r'},...nodes);
   if(c==='h')return el('span',{class:'h'},...nodes);
   if(c==='n')return el('span',{class:'n'},...nodes);
@@ -594,15 +705,32 @@ function toggleNote(btn,n,note,open){const p=btn.closest('p');let box=p.nextElem
 function fixReading(){const R=S.reading=Object.assign({r:{},s:{},f:{},n:{},l:{},h:{},rv:{},last:null},S.reading||{});for(const k of ['r','s','f','n','l','h','rv'])if(!R[k]||typeof R[k]!=='object')R[k]={};return R}
 const hlOf=id=>fixReading().h[id]||[];
 function hlGroups(id){const by={};for(const x of hlOf(id)){(by[x[3]]=by[x[3]]||[]).push(x)}return Object.entries(by).map(([g,xs])=>({g,xs:xs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]),text:xs.map(x=>pretty(x[4])).join(' … ')}))}
-function addHL(id,pieces){const R=fixReading();let list=(R.h[id]||[]).map(x=>x.slice());const g=pieces[0][3];
-  const touched=new Set(list.filter(x=>pieces.some(y=>y[0]===x[0]&&y[1]<=x[2]&&x[1]<=y[2])).map(x=>x[3]));
-  for(const x of list)if(touched.has(x[3]))x[3]=g;// a new highlight that overlaps an old one absorbs it
-  for(const gg of touched)if(gg!==g)delete R.rv['h:'+id+':'+gg];
-  list=list.concat(pieces).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const out=[];
-  for(const x of list){const l=out[out.length-1];if(l&&l[0]===x[0]&&x[1]<=l[2]){if(x[2]>l[2]){l[4]=l[4]+x[4].slice(l[2]-x[1]);l[2]=x[2]}}else out.push(x.slice())}
-  R.h[id]=out;addCard('h:'+id+':'+g);touch('reading')}
+// highlights that overlap or touch become one group; the oldest group keeps its id and review card, the others' cards go
+function normHL(list,rv,id){list=list.map(x=>x.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const up={};const root=g=>{while(up[g]&&up[g]!==g)g=up[g];return g};const age=g=>parseInt(g,36)||0;
+  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length&&list[j][0]===list[i][0]&&list[j][1]<=list[i][2];j++){
+    let a=root(list[i][3]),b=root(list[j][3]);if(a===b)continue;if(age(b)<age(a))[a,b]=[b,a];up[a]=a;up[b]=a}
+  for(const x of list){const r=root(x[3]);if(r!==x[3]){if(rv)delete rv['h:'+id+':'+x[3]];x[3]=r}}
+  const out=[];for(const x of list){const l=out[out.length-1];if(l&&l[0]===x[0]&&x[1]<=l[2]){if(x[2]>l[2]){l[4]=l[4]+x[4].slice(l[2]-x[1]);l[2]=x[2]}}else out.push(x)}
+  return out}
+function addHL(id,pieces){const R=fixReading();const out=normHL((R.h[id]||[]).concat(pieces),R.rv,id);R.h[id]=out;
+  const p0=pieces[0];const g=(out.find(x=>x[0]===p0[0]&&x[1]<=p0[1]&&p0[2]<=x[2])||p0)[3];
+  addCard('h:'+id+':'+g);touch('reading');return g}
 function removeHL(id,g){const R=fixReading();const list=(R.h[id]||[]).filter(x=>x[3]!==g);if(list.length)R.h[id]=list;else delete R.h[id];delete R.rv['h:'+id+':'+g];touch('reading')}
-function paintHL(art,id){const by={};for(const x of hlOf(id))(by[x[0]]=by[x[0]]||[]).push(x);const out=[];
+// a stored highlight carries its text. When the book's text has moved (the data was re-split), find the same words again
+// (first exact match, page marks and spacing aside) and move it there; one not found stays in the lists but is not painted.
+function foldPg(P){let f='';const at=[];const re=/⦗[٠-٩]+⦘|\s+|[^]/g;let m;
+  while((m=re.exec(P))){const t=m[0];if(t[0]==='⦗')continue;if(/^\s/.test(t)){if(!f||f[f.length-1]===' ')continue;f+=' '}else f+=t;at.push(m.index)}
+  at.push(P.length);return {f,at}}
+function checkHL(id,body){const R=fixReading();const list=R.h[id];if(!list||!list.length)return [];const ok=[];const cache={};let moved=false;
+  const fold=i=>cache[i]||(cache[i]=foldPg(paraText(body.body[i])));
+  for(const x of list){const p=body.body[x[0]];if(p&&paraText(p).slice(x[1],x[2])===x[4]){ok.push(x);continue}
+    const want=foldPg(x[4]||'').f.trim();let hit=null;
+    if(want)for(let i=0;i<body.body.length&&!hit;i++){const F=fold(i);const k=F.f.indexOf(want);if(k>=0)hit=[i,F.at[k],F.at[k+want.length-1]+1]}
+    if(hit){x[0]=hit[0];x[1]=hit[1];x[2]=hit[2];x[4]=paraText(body.body[hit[0]]).slice(hit[1],hit[2]);moved=true;ok.push(x)}}
+  if(moved){list.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);touch('reading')}
+  return ok}
+function paintHL(art,id,list){const by={};for(const x of list||hlOf(id))(by[x[0]]=by[x[0]]||[]).push(x);const out=[];
   for(const s of SEGS){const hs=by[s.pi];if(!hs){out.push(s);continue}
     const iv=hs.map(x=>[Math.max(x[1],s.o)-s.o,Math.min(x[2],s.o+s.len)-s.o,x[3]]).filter(v=>v[0]<v[1]);
     if(!iv.length){out.push(s);continue}
@@ -616,11 +744,12 @@ function paintHL(art,id){const by={};for(const x of hlOf(id))(by[x[0]]=by[x[0]]|
 /* ---- review cards (highlights and takeaways) ---- */
 const RSTEPS=[1,3,7,21,60];
 function addCard(key){const R=fixReading();if(!R.rv[key])R.rv[key]={d:dayNum(today())+1,k:0}}
-function dueCards(){const R=fixReading();const t=dayNum(today());const out=[];
+function dueCards(){const R=fixReading();const t=dayNum(today());const out=[];let gone=false;
   for(const key in R.rv){const c=R.rv[key];if(c.d>t)continue;const [kind,id,g]=key.split(':');if(!RIDX[id])continue;
-    if(kind==='f'&&!R.f[id]){delete R.rv[key];continue}
-    if(kind==='h'&&!hlOf(id).some(x=>x[3]===g)){delete R.rv[key];continue}
+    if(kind==='f'&&!R.f[id]){delete R.rv[key];gone=true;continue}
+    if(kind==='h'&&!hlOf(id).some(x=>x[3]===g)){delete R.rv[key];gone=true;continue}
     out.push({key,kind,id,g,c})}
+  if(gone)touch('reading');
   return out.sort((a,b)=>a.c.d-b.c.d)}
 function gradeCard(key,ok){const R=fixReading();const c=R.rv[key];if(!c)return;const t=dayNum(today());c.k=ok?Math.min(RSTEPS.length-1,(c.k||0)+1):0;c.n=(c.n||0)+1;c.d=t+(ok?RSTEPS[c.k]:1);touch('reading')}
 
@@ -629,7 +758,8 @@ let hitTerm=null,keepY=null;
 async function renderReading(id,again){
   const key=id.split('-')[0];const meta=RIDX[id];if(!meta){view().replaceChildren(el('div',{class:'empty'},'لم أجد هذه القراءة.'));return}
   if(!again)view().replaceChildren(el('div',{class:'empty'},'…'));
-  let body;try{body=(await loadBody(key))[id]}catch(e){}
+  const tok=++readTok;let body;try{body=(await loadBody(key))[id]}catch(e){}
+  if(tok!==readTok)return;// another page was asked for while the text loaded
   if(!body){view().replaceChildren(el('div',{class:'empty'},'تعذّر تحميل النص.'));return}
   fixReading();
   const b=meta.b,x=meta.x,rs=b.readings,prev=rs[meta.i-1],next=rs[meta.i+1];
@@ -638,8 +768,8 @@ async function renderReading(id,again){
   const art=el('article',{class:'reading','data-id':id});
   art.append(el('div',{class:'crumb'},el('a',{href:'#b-'+key},b.title),' · ',SHORT[b.key]));
   if(body.path&&body.path.length>1)art.append(el('div',{class:'crumb'},body.path.slice(0,-1).join(' ‹ ')));
-  art.append(el('h1',null,x.t.replace(/^\[فصل\]\s*/,'فصل: ')));
-  const marks=[];if(isRead(id))marks.push(el('span',{class:'tick'},'✓ قرأتها'));if(S.reading.s[id])marks.push(el('span',{class:'r'},'★ مهم'));if(S.reading.l[id])marks.push(el('span',{class:'r'},'↻ للإعادة'));
+  art.append(el('h1',null,braces(x.t).replace(/^\[فصل\]\s*/,'فصل: ')));
+  const marks=[];if(isRead(id))marks.push(el('span',{class:'tick'},icon('check','sm'),'قرأتها'));if(S.reading.s[id])marks.push(el('span',{class:'r'},icon('star','sm on'),'مهم'));if(S.reading.l[id])marks.push(el('span',{class:'r'},icon('again','sm'),'للإعادة'));
   art.append(el('div',{class:'part'},(x.part?'الجزء '+ar(x.part[0])+' من '+ar(x.part[1])+' · ':'')+'ص '+ar(x.pp[0])+(x.pp[1]!==x.pp[0]?'–'+ar(x.pp[1]):'')+' من المطبوع · نحو '+ar(mins(x.w))+' دقائق',marks.length?' · ':'',...marks.flatMap((m,i)=>i?[' ',m]:[m])));
   if(S.reading.f[id])art.append(el('div',{class:'mytake'},el('b',null,'فائدتك: '),S.reading.f[id]));
   let lastPg=null;
@@ -649,7 +779,9 @@ async function renderReading(id,again){
     const pe=el('p',{class:isHead?'hd':null,'data-i':i},paraNodes(p,i,fnMap,showIsnad));
     if(p.pg!==lastPg&&lastPg!==null)pe.prepend(el('span',{class:'pg',title:'صفحة '+ar(p.pg)+' من المطبوع'},'['+ar(p.pg)+'] '));
     lastPg=p.pg;art.append(pe)});
-  paintHL(art,id);
+  paintHL(art,id,checkHL(id,body));
+  // a chain that holds a highlight stays open, so the highlight is seen
+  for(const h of art.querySelectorAll('.isn-text'))if(h.querySelector('mark.hl'))setIsnad(h.previousElementSibling,h,true);
   if(body.fn.length)art.append(el('section',{class:'fns'},el('h3',null,'حواشي المحقق'),el('ol',null,body.fn.map(f=>el('li',{value:f.n},
     el('button',{class:'fnjump',type:'button',title:'إلى موضعها في النص',onclick:()=>{const m=art.querySelector('.fn[data-fn="'+f.n+'"]');if(m){jumpTo(m);toggleNote(m,f.n,f,true)}else toast('ليس لهذه الحاشية رقم في النص')}},ar(f.n)),
     el('span',{class:'r'},' ص '+ar(f.pg)+' · '),f.t)))));
@@ -662,52 +794,56 @@ async function renderReading(id,again){
   const hg=hlGroups(id);
   art.append(el('div',{class:'take'},el('label',{for:'take'},'فائدتك'),el('div',{class:'hint'},'تعود إليك في المراجعة، وتُجمع في «فوائدي».'),ta,
     el('details',{class:'more',open:!!S.reading.n[id]},el('summary',null,'ملاحظاتك'+(S.reading.n[id]?'':' (اختياري)')),na),
-    hg.length?el('details',{class:'more'},el('summary',null,'ما ظلّلته هنا ('+ar(hg.length)+')'),el('ul',{class:'hls'},hg.map(h=>el('li',null,el('button',{class:'linkish',type:'button',onclick:()=>{const m=art.querySelector('mark[data-g="'+h.g+'"]');if(m)jumpTo(m)}},h.text))))):null));
+    hg.length?el('details',{class:'more'},el('summary',null,'ما ظلّلته هنا ('+ar(hg.length)+')'),el('ul',{class:'hls'},hg.map(h=>el('li',null,el('button',{class:'linkish',type:'button',onclick:()=>{const m=markOf(art,h.g);if(m)jumpTo(m);else toast('لم أجد هذا الموضع في النص')}},h.text))))):null));
   art.append(el('nav',{class:'pager','aria-label':'التنقل'},prev?el('a',{href:'#r-'+prev.id},el('small',null,'السابق'),el('span',null,readTitle(prev))):el('span'),next?el('a',{href:'#r-'+next.id},el('small',null,'التالي'),el('span',null,readTitle(next))):el('a',{href:'#b-'+key},el('small',null,'نهاية الكتاب'),el('span',null,'إلى الفهرس'))));
   view().replaceChildren(art);
   if(again&&keepY!=null){window.scrollTo(0,keepY);keepY=null}
   if(S.reading.last!==id){S.reading.last=id;touch('reading')}
   if(hitTerm){const t=hitTerm;hitTerm=null;markHits(art,t)}
-  if(jumpG){const g=jumpG;jumpG=null;const m=art.querySelector('mark[data-g="'+g+'"]');if(m)setTimeout(()=>m.scrollIntoView({block:'center'}),60)}
+  if(jumpG){const g=jumpG;jumpG=null;const m=markOf(art,g);if(m)setTimeout(()=>m.scrollIntoView({block:'center'}),60)}
   bottomBar(id,next);wakeCheck()}
 let jumpG=null;
+// the first mark of a highlight that can be seen; one inside a closed chain opens it
+function markOf(art,g){const ms=[...art.querySelectorAll('mark[data-g="'+g+'"]')];const m=ms.find(x=>!x.closest('[hidden]'))||ms[0];
+  if(m){const h=m.closest('.isn-text[hidden]');if(h)setIsnad(h.previousElementSibling,h,true)}return m||null}
 const redraw=id=>{keepY=window.scrollY;renderReading(id,true)};
-function markHits(root,term){const nt=norm(term);let first=null;
-  for(const p of root.querySelectorAll('p')){if(!norm(p.textContent).includes(nt))continue;p.classList.add('hit');if(!first)first=p}
+function markHits(root,term){const nt=norm(term.replace(/[{}﴿﴾]/g,'')).replace(/\s+/g,' ');let first=null;
+  for(const p of root.querySelectorAll('p')){if(!norm(p.textContent.replace(/\s*\[[٠-٩]+\]\s*/g,' ').replace(/[﴿﴾{}]/g,'')).replace(/\s+/g,' ').includes(nt))continue;p.classList.add('hit');if(!first)first=p}
   if(first)setTimeout(()=>first.scrollIntoView({block:'center'}),60)}
 // a jump inside the page leaves a way back
 function jumpTo(target){const from=window.scrollY;target.scrollIntoView({block:'center'});setTimeout(()=>{if(Math.abs(window.scrollY-from)>innerHeight*.8)backPill(from)},350)}
-function backPill(y){let p=$('.backpill');if(p)p.remove();p=el('button',{class:'backpill',type:'button',onclick:()=>{window.scrollTo({top:y,behavior:'smooth'});p.remove()}},'↩ عُد إلى حيث كنت');document.body.append(p);setTimeout(()=>p.remove(),8000)}
+function pill(ic,label,f,ms){let p=$('.backpill');if(p)p.remove();p=el('button',{class:'backpill',type:'button',onclick:()=>{p.remove();f()}},ic,label);document.body.append(p);setTimeout(()=>p.remove(),ms||8000)}
+function backPill(y){pill(icon('return','flip'),'عُد إلى حيث كنت',()=>window.scrollTo({top:y,behavior:'smooth'}))}
 
 /* ---- bottom bar ---- */
-const IC={star:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z" fill="FILL" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  again:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  share:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-function iconBtn(name,label,pressed,onclick){const b=el('button',{class:'btn quiet ib',type:'button','aria-label':label,title:label,'aria-pressed':pressed==null?null:String(!!pressed),onclick});b.innerHTML=IC[name].replace('FILL',pressed?'currentColor':'none');return b}
+function iconBtn(name,label,pressed,onclick){return el('button',{class:'btn quiet ib',type:'button','aria-label':label,title:label,'aria-pressed':pressed==null?null:String(!!pressed),onclick},icon(name,pressed&&name==='star'?'on':''))}// only the star fills when on; the rest turn gold
 function bottomBar(id,next){let bar=$('.abar');if(bar)bar.remove();
   const R=fixReading();const read=isRead(id);
   const doneBtn=el('button',{class:'btn'+(read?'':' primary'),'aria-pressed':read?'true':'false',onclick:()=>{
     if(isRead(id)){delete R.r[id];touch('reading');bottomBar(id,next);return}
     R.r[id]=Date.now();delete R.l[id];touch('reading');
-    if(next){toast('أحسنت. التالي: '+readTitle(next));location.hash='#r-'+next.id}else{toast('أتممت الكتاب');location.hash='#b-'+id.split('-')[0]}}},read?'✓ قرأتها':'تمّت');
+    if(next){toast('أحسنت. التالي: '+readTitle(next));location.hash='#r-'+next.id}else{toast('أتممت الكتاب');location.hash='#b-'+id.split('-')[0]}}},icon('check'),read?'قرأتها':'تمّت');
   const star=iconBtn('star','مهم',!!R.s[id],()=>{if(R.s[id])delete R.s[id];else R.s[id]=1;touch('reading');toast(R.s[id]?'علّمتها مهمة':'أزلت علامة مهم');bottomBar(id,next)});
   const later=iconBtn('again','أعيد قراءتها',!!R.l[id],()=>{if(R.l[id])delete R.l[id];else R.l[id]=Date.now();touch('reading');toast(R.l[id]?'في قائمة «للإعادة»':'أزلتها من «للإعادة»');bottomBar(id,next)});
   const share=iconBtn('share','شارك',null,()=>shareSheet(id));
-  const aa=el('button',{class:'btn quiet ib',type:'button','aria-label':'إعدادات القراءة',title:'إعدادات القراءة',onclick:()=>prefsSheet(id)},'Aa');
+  const aa=el('button',{class:'btn quiet ib',type:'button','aria-label':'إعدادات القراءة',title:'إعدادات القراءة',onclick:()=>prefsSheet(id)},icon('type'));
   const prog=el('div',{class:'progress'},el('i'));
   bar=el('div',{class:'abar'},prog,el('div',{class:'wrap'},doneBtn,star,later,share,el('span',{class:'spacer'}),aa));document.body.append(bar);onScroll()}
 let lastY=0;function onScroll(){const bar=$('.abar');if(!bar)return;const y=window.scrollY;const h=document.documentElement.scrollHeight-innerHeight;
   const i=bar.querySelector('.progress i');if(i)i.style.width=(h>0?Math.min(100,100*y/h):100)+'%';
-  if(y>lastY+8&&y>200&&y<h-40&&!$('.hlbar'))bar.classList.add('away');else if(y<lastY-8||y>=h-40)bar.classList.remove('away');lastY=y;wakePoke()}
+  if(y>lastY+8&&y>200&&y<h-40&&!$('.hlbar'))bar.classList.add('away');else if(y<lastY-8||y>=h-40)bar.classList.remove('away');lastY=y;wakePoke();
+  const tb=$('.bar');if(tb)tb.classList.toggle('away',bar.classList.contains('away'))}// the top bar steps aside with it
 window.addEventListener('scroll',onScroll,{passive:true});
 
 /* ---- reading comfort: theme (this device), size, spacing, width, chains, keep awake ---- */
-const ORIG_THEME=document.documentElement.getAttribute('data-theme');
+const ORIG_THEME=document.documentElement.getAttribute('data-theme');let themeSet=false;// only an attribute this page set is ever taken back
 function applyPrefs(){const P=S.prefs||{};const r=document.documentElement.style;
   r.setProperty('--read',[1.12,1.2,1.34][(P.size||2)-1]+'rem');r.setProperty('--lh',{s:1.75,m:1.95,l:2.25}[P.lh||'m']);r.setProperty('--mw',{n:26,m:30,w:36}[P.mw||'m']+'em');
-  const t=ls.get('aq-theme')||'';if(t)document.documentElement.setAttribute('data-theme',t);else if(ORIG_THEME)document.documentElement.setAttribute('data-theme',ORIG_THEME);else document.documentElement.removeAttribute('data-theme')}
+  const t=ls.get('aq-theme')||'';const de=document.documentElement;if(t){de.setAttribute('data-theme',t);themeSet=true}else if(themeSet){if(ORIG_THEME)de.setAttribute('data-theme',ORIG_THEME);else de.removeAttribute('data-theme');themeSet=false}
+  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();// the installed app's status bar follows the page
+  for(const m of document.querySelectorAll('meta[name="theme-color"]')){if(!m.dataset.o)m.dataset.o=m.content;m.content=t&&bg?bg:m.dataset.o}}
 function closeSheets(){for(const s of document.querySelectorAll('.sheetx'))s.remove()}
-function sheet(title,...kids){closeSheets();const s=el('div',{class:'sheetx',role:'dialog','aria-label':title},el('div',{class:'wrap stack'},el('div',{class:'row'},el('h3',null,title),el('span',{class:'spacer'}),el('button',{class:'btn quiet',type:'button','aria-label':'إغلاق',onclick:closeSheets},'✕')),...kids));document.body.append(s);return s}
+function sheet(title,...kids){closeSheets();const s=el('div',{class:'sheetx',role:'dialog','aria-label':title},el('div',{class:'wrap stack'},el('div',{class:'row'},el('h3',null,title),el('span',{class:'spacer'}),el('button',{class:'tb',type:'button','aria-label':'إغلاق',onclick:closeSheets},icon('close'))),...kids));document.body.append(s);return s}
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheets();hideBar()}});
 function prefsSheet(id){const P=S.prefs;
   const segm=(label,opts,cur,set)=>el('div',{class:'field'},el('span',{class:'small muted'},label),el('div',{class:'seg',role:'group','aria-label':label},opts.map(([v,t])=>el('button',{type:'button','aria-pressed':String(cur===v),onclick:e=>{set(v);for(const b of e.currentTarget.parentNode.children)b.setAttribute('aria-pressed',String(b===e.currentTarget));applyPrefs()}},t))));
@@ -718,19 +854,24 @@ function prefsSheet(id){const P=S.prefs;
     segm('عرض العمود',[['n','ضيّق'],['m','متوسط'],['w','عريض']],P.mw||'m',v=>{P.mw=v;touch('prefs')}),
     segm('الأسانيد',[[1,'مختصرة'],[0,'كاملة']],P.isnad?1:0,v=>{P.isnad=v;touch('prefs');if(id)redraw(id)}),
     'wakeLock' in navigator?segm('إبقاء الشاشة مضاءة أثناء القراءة',[['0','لا'],['1','نعم']],ls.get('aq-wake')||'0',v=>{ls.set('aq-wake',v);wakeCheck()}):null)}
-let wakeL=null,wakeT=null;
-async function wakeCheck(){const want=ls.get('aq-wake')==='1'&&route.startsWith('r-')&&document.visibilityState==='visible';
-  if(want&&!wakeL){try{wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}catch(e){wakeL=null}}
-  if(!want&&wakeL){try{await wakeL.release()}catch(e){}wakeL=null}
-  if(want){clearTimeout(wakeT);wakeT=setTimeout(()=>{if(wakeL){wakeL.release().catch(()=>{});wakeL=null}},180000)}}
-function wakePoke(){if(ls.get('aq-wake')==='1'&&route.startsWith('r-')&&!wakeL)wakeCheck();else if(wakeL){clearTimeout(wakeT);wakeT=setTimeout(()=>{if(wakeL){wakeL.release().catch(()=>{});wakeL=null}},180000)}}
+// one lock at a time: while a request is in flight no other is made; one that arrives after it stopped being wanted is let go
+let wakeL=null,wakeT=null,wakeP=null;
+const wakeWanted=()=>ls.get('aq-wake')==='1'&&route.startsWith('r-')&&document.visibilityState==='visible';
+function wakeDrop(){const l=wakeL;wakeL=null;clearTimeout(wakeT);if(l)l.release().catch(()=>{})}
+function wakeArm(){clearTimeout(wakeT);wakeT=setTimeout(wakeDrop,180000)}// three idle minutes let the screen sleep
+function wakeCheck(){if(!navigator.wakeLock)return;const want=wakeWanted();
+  if(!want){wakeDrop();return}
+  if(wakeL){wakeArm();return}
+  if(wakeP)return;
+  wakeP=navigator.wakeLock.request('screen').then(l=>{l.addEventListener('release',()=>{if(wakeL===l)wakeL=null});if(wakeWanted()){wakeL=l;wakeArm()}else l.release().catch(()=>{})},()=>{}).finally(()=>{wakeP=null})}
+function wakePoke(){if(wakeL)wakeArm();else if(ls.get('aq-wake')==='1'&&route.startsWith('r-'))wakeCheck()}
 document.addEventListener('visibilitychange',wakeCheck);
 addEventListener('touchstart',wakePoke,{passive:true});
 
 /* ---- selecting text: highlight, copy, share, image ---- */
 let selInfo=null,selT=null;
 function selectionPieces(){const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;const rg=sel.getRangeAt(0);
-  const art=$('article.reading');if(!art||!art.contains(rg.commonAncestorContainer))return null;
+  const art=$('article.reading');if(!art||!rg.intersectsNode(art))return null;
   const by={};
   for(const s of SEGS){const n=s.node;if(!n.isConnected||!rg.intersectsNode(n))continue;if(n.parentElement&&n.parentElement.closest('[hidden]'))continue;
     // the text node may have been split by highlight marks: walk the pieces that came from it
@@ -738,24 +879,34 @@ function selectionPieces(){const sel=getSelection();if(!sel||sel.isCollapsed||!s
     if(b<=a)continue;(by[s.pi]=by[s.pi]||[]).push([s.o+a,s.o+b])}
   return by}
 async function bodyOf(id){return (await loadBody(id.split('-')[0]))[id]}
-function snap(P,a,b){const W=/[\s،,.؛:!؟?«»"()\[\]{}﴿﴾]/;while(a>0&&!W.test(P[a-1]))a--;while(b<P.length&&!W.test(P[b]))b++;while(a<b&&/\s/.test(P[a]))a++;while(b>a&&/\s/.test(P[b-1]))b--;return [a,b]}
-async function selectionHL(id){const by=selectionPieces();if(!by)return null;const body=await bodyOf(id);const g=Date.now().toString(36);const pieces=[];
+function snap(P,a,b){const W=/[\s،,.؛:!؟?«»"()\[\]{}﴿﴾\-–—]/;while(a>0&&!W.test(P[a-1]))a--;while(b<P.length&&!W.test(P[b]))b++;while(a<b&&/\s/.test(P[a]))a++;while(b>a&&/\s/.test(P[b-1]))b--;return [a,b]}
+async function selectionHL(id,by){by=by||selectionPieces();if(!by)return null;const body=await bodyOf(id);const g=Date.now().toString(36);const pieces=[];
   for(const k of Object.keys(by).map(Number).sort((a,b)=>a-b)){const P=paraText(body.body[k]);
     // visible stretches only: a hidden chain between two selected parts splits the highlight (same group)
-    const iv=by[k].sort((x,y)=>x[0]-y[0]);const merged=[];for(const v of iv){const l=merged[merged.length-1];if(l&&/^[\s⦗⦘٠-٩]*$/.test(P.slice(l[1],v[0])))l[1]=Math.max(l[1],v[1]);else merged.push(v.slice())}
+    const iv=by[k].sort((x,y)=>x[0]-y[0]);const merged=[];for(const v of iv){const l=merged[merged.length-1];if(l&&/^[\s{}⦗⦘٠-٩]*$/.test(P.slice(l[1],v[0])))l[1]=Math.max(l[1],v[1]);else merged.push(v.slice())}
     for(const v of merged){const [a,b]=snap(P,v[0],v[1]);if(b>a&&/[\u0621-\u064A]/.test(P.slice(a,b)))pieces.push([k,a,b,g,P.slice(a,b)])}}
   return pieces.length?pieces:null}
 function cite(id){const m=RIDX[id];const b=m.b,x=m.x;return '— '+SHORT[b.key]+'، «'+b.title+'»، ص '+ar(x.pp[0])}
 function quoteText(text,id,withLink){return pretty(text)+'\n\n'+cite(id)+(withLink?'\n'+APP_URL+'#r-'+id:'')}
 function hideBar(){const b=$('.hlbar');if(b)b.remove()}
+// On phones the tap on a bar button clears the selection before the click arrives, so the bar works from the
+// selection as last seen (selInfo), worked out when it changed.
+function selPieces(id){if(selInfo&&selInfo.id===id)return selInfo.ps||(selInfo.ps=selectionHL(id,selInfo.by));return selectionHL(id)}
 function showBar(id,mode,g){hideBar();const btn=(t,f)=>el('button',{class:'btn',type:'button',onmousedown:e=>e.preventDefault(),onclick:f},t);
-  const getText=async()=>{if(mode==='mark')return hlGroups(id).find(h=>h.g===g)?.text||'';const ps=await selectionHL(id);return ps?ps.map(p=>p[4]).join(' … '):''};
-  const kids=mode==='mark'?[btn('أزل التظليل',()=>{removeHL(id,g);hideBar();redraw(id)})]:[el('button',{class:'btn primary',type:'button',onmousedown:e=>e.preventDefault(),onclick:async()=>{const ps=await selectionHL(id);if(!ps)return;addHL(id,ps);getSelection().removeAllRanges();hideBar();toast('ظُلِّل، وسيعود إليك في المراجعة');redraw(id)}},'ظلّل')];
-  kids.push(btn('انسخ',async()=>{const t=await getText();if(t)copyText(quoteText(t,id,false));hideBar()}),btn('شارك',async()=>{const t=await getText();if(t)shareText(quoteText(t,id,true));hideBar()}),btn('صورة',async()=>{const t=await getText();if(t)shareImage(t,id);hideBar()}));
-  const bar=el('div',{class:'hlbar',role:'toolbar','aria-label':mode==='mark'?'التظليل':'النص المحدد'},el('div',{class:'wrap row'},...kids));document.body.append(bar);const ab=$('.abar');if(ab)ab.classList.remove('away')}
+  const getText=async()=>{if(mode==='mark')return hlGroups(id).find(h=>h.g===g)?.text||'';const ps=await selPieces(id);return ps?ps.map(p=>p[4]).join(' … '):''};
+  const done=()=>{selInfo=null;try{getSelection().removeAllRanges()}catch(e){}hideBar()};
+  const kids=mode==='mark'?[btn('أزل التظليل',()=>{removeHL(id,g);hideBar();redraw(id)})]:[el('button',{class:'btn primary',type:'button',onmousedown:e=>e.preventDefault(),onclick:async()=>{const ps=await selPieces(id);if(!ps)return;addHL(id,ps);done();toast('ظُلِّل، وسيعود إليك في المراجعة');redraw(id)}},'ظلّل')];
+  // the image starts at once, inside the tap (see shareImage)
+  kids.push(btn('انسخ',async()=>{const t=await getText();if(t)copyText(quoteText(t,id,false));done()}),btn('شارك',async()=>{const t=await getText();if(t)shareText(quoteText(t,id,true));done()}),
+    btn('صورة',()=>{const tp=getText();shareImage(tp,id);done()}));
+  const bar=el('div',{class:'hlbar',role:'toolbar','aria-label':mode==='mark'?'التظليل':'النص المحدد'},el('div',{class:'wrap row'},...kids));document.body.append(bar);
+  const ab=$('.abar');if(ab){ab.classList.remove('away');bar.style.bottom=(ab.offsetHeight+8)+'px'}}// sits just above the reading bar, however tall it is
 document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{const art=$('article.reading');if(!art)return;
-  const by=selectionPieces();if(by&&Object.keys(by).length){showBar(art.dataset.id,'sel')}else if($('.hlbar')&&$('.hlbar').getAttribute('aria-label')==='النص المحدد')hideBar()},250)});
-document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('mark.hl');const art=$('article.reading');if(!m||!art)return;const sel=getSelection();if(sel&&!sel.isCollapsed)return;showBar(art.dataset.id,'mark',m.dataset.g)});
+  const by=selectionPieces();if(by&&Object.keys(by).length){const id=art.dataset.id;selInfo={id,by,ps:null};showBar(id,'sel')}
+  else if($('.hlbar')&&$('.hlbar').getAttribute('aria-label')==='النص المحدد')hideBar()},250)});
+// a tap on a highlight opens its bar; a tap anywhere else (outside the bar, with nothing selected) closes it
+document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('.hlbar'))return;const sel=getSelection();if(sel&&!sel.isCollapsed)return;
+  const m=t.closest&&t.closest('mark.hl');const art=$('article.reading');if(m&&art){showBar(art.dataset.id,'mark',m.dataset.g);return}hideBar()});
 
 /* ---- copy, share, image, file ---- */
 async function copyText(t,silent){try{await navigator.clipboard.writeText(t);if(!silent)toast('نُسخ');return true}catch(e){
@@ -772,10 +923,17 @@ async function saveFile(name,data,type){
   if(window.claude){try{const dl=claude.use&&await claude.use('downloads');if(!dl){toast('تعذّر حفظ الملف هنا');return false}await dl.save({filename:name,data});toast('حُفظ الملف');return true}
     catch(e){const c=e&&e.code;if(c!=='declined')toast('تعذّر حفظ الملف');return false}}
   const blob=data instanceof Blob?data:new Blob([data],{type:type||'text/plain;charset=utf-8'});const u=URL.createObjectURL(blob);const a=el('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظ الملف');return true}
+// Sharing needs a fresh tap: on iPhone the tap that asked for the image expires while fonts load and the card is drawn.
+// If the tap is still live the sheet opens at once; otherwise a «شارك الصورة» button asks for one more tap.
 let imgBusy=false;
-async function shareImage(text,id){if(imgBusy)return;imgBusy=true;toast('جارٍ تجهيز الصورة…');
-  try{const m=RIDX[id];const blob=await quoteCard({quote:pretty(text),source:SHORT[m.b.key]+' · '+m.b.title+' · ص '+ar(m.x.pp[0]),url:''});const name='ahl-quran-'+id+'.png';
-    if(!window.claude&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}}
+async function shareImage(text,id){if(imgBusy)return;imgBusy=true;const t0=Date.now();toast('جارٍ تجهيز الصورة…');
+  try{text=await text;if(!text)return;const m=RIDX[id];const blob=await quoteCard({quote:pretty(text),source:SHORT[m.b.key]+' · '+m.b.title+' · ص '+ar(m.x.pp[0]),url:''});const name='ahl-quran-'+id+'.png';
+    if(!window.claude&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){
+      const live=navigator.userActivation?navigator.userActivation.isActive:Date.now()-t0<900;
+      const go=async()=>{try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return true;if(e&&e.name==='NotAllowedError')return false;await saveFile(name,blob,'image/png');return true}};
+      if(live&&await go())return;
+      const tt=$('.toast');if(tt)tt.hidden=true;
+      pill(icon('share'),'شارك الصورة',()=>{go().then(ok=>{if(!ok)saveFile(name,blob,'image/png')})},15000);return}}
     await saveFile(name,blob,'image/png')}catch(e){toast('تعذّر تجهيز الصورة')}finally{imgBusy=false}}
 async function quoteCard({ quote, source, url }) {
   const W = 1080, H = 1350, M = 96, CW = W - 2 * M;
@@ -908,20 +1066,20 @@ function renderSaved(){const R=fixReading();const tab=ls.get('aq-saved-tab')||'h
   const all=[];for(const b of BOOKS)for(const x of b.readings)all.push([b,x]);
   const lists={hl:all.filter(([b,x])=>hlOf(x.id).length),take:all.filter(([b,x])=>R.f[x.id]||R.n[x.id]),star:all.filter(([b,x])=>R.s[x.id]),again:all.filter(([b,x])=>R.l[x.id])};
   const TABS=[['hl','التظليل'],['take','الفوائد والملاحظات'],['star','المهم'],['again','للإعادة']];
-  const item=([b,x])=>el('div',{class:'res'},el('a',{href:'#r-'+x.id},el('div',{class:'t'},(R.s[x.id]?'★ ':'')+readTitle(x)),el('div',{class:'muted small'},b.title+(isRead(x.id)?' · ✓ قرأتها':''))),
+  const item=([b,x])=>el('div',{class:'res'},el('a',{href:'#r-'+x.id},el('div',{class:'t'},R.s[x.id]?el('span',{class:'r','aria-label':'مهم'},icon('star','sm on'),' '):null,readTitle(x)),el('div',{class:'muted small'},b.title+(isRead(x.id)?' · قرأتها':''))),
     tab==='hl'?el('div',{class:'stack',style:'gap:6px;margin-top:6px'},hlGroups(x.id).map(h=>el('a',{class:'quote',href:'#r-'+x.id,onclick:()=>{jumpG=h.g}},h.text))):null,
     tab==='take'&&R.f[x.id]?el('div',{class:'s',style:'color:var(--ink)'},'فائدتك: '+R.f[x.id]):null,tab==='take'&&R.n[x.id]?el('div',{class:'s',style:'white-space:pre-line'},R.n[x.id]):null);
   const due=dueCards().length;
   view().replaceChildren(el('h1',null,'فوائدي'),
     el('div',{class:'row',style:'margin:10px 0'},el('a',{class:'btn'+(due?' primary':''),href:'#review'},due?'راجع ('+ar(due)+')':'المراجعة'),el('a',{class:'btn quiet',href:'#notesdoc'},'فوائدي في صفحة واحدة'),el('a',{class:'btn quiet',href:'#log'},'رحلتك')),
     el('div',{class:'chips',role:'tablist'},TABS.map(([k,t])=>el('button',{class:'chip',type:'button',role:'tab','aria-pressed':String(tab===k),onclick:()=>{ls.set('aq-saved-tab',k);renderSaved()}},t+' ('+ar(lists[k].length)+')'))),
-    lists[tab].length?el('div',null,lists[tab].map(item)):el('div',{class:'empty'},{hl:'حدّد جملة في أي قراءة واختر «ظلّل»، فتظهر هنا وتعود إليك في المراجعة.',take:'اكتب فائدتك أو ملاحظاتك تحت أي قراءة، فتُجمع هنا.',star:'علّم القراءة بالنجمة في الشريط السفلي لتجدها هنا.',again:'علامة ↻ في الشريط السفلي تضع القراءة هنا لتعود إليها.'}[tab]))}
+    lists[tab].length?el('div',null,lists[tab].map(item)):el('div',{class:'empty'},{hl:'حدّد جملة في أي قراءة واختر «ظلّل»، فتظهر هنا وتعود إليك في المراجعة.',take:'اكتب فائدتك أو ملاحظاتك تحت أي قراءة، فتُجمع هنا.',star:'علّم القراءة بالنجمة في الشريط السفلي لتجدها هنا.',again:'علامة «أعيد قراءتها» في الشريط السفلي تضع القراءة هنا لتعود إليها.'}[tab]))}
 function notesDocText(){const R=fixReading();const out=['فوائدي من «أهل القرآن» — '+fmtDate(today()),''];
   for(const k of ORDER){const b=bookOf(k);const rs=b.readings.filter(x=>hlOf(x.id).length||R.f[x.id]||R.n[x.id]);if(!rs.length)continue;out.push('## '+b.title+' — '+b.author,'');
     for(const x of rs){out.push('### '+readTitle(x)+' (ص '+ar(x.pp[0])+')');if(R.f[x.id])out.push('الفائدة: '+R.f[x.id]);for(const h of hlGroups(x.id))out.push('> '+h.text);if(R.n[x.id])out.push('ملاحظة: '+R.n[x.id]);out.push('')}}
   return out.join('\n')}
 function renderNotesDoc(){const t=notesDocText();const empty=t.split('\n').length<4;
-  view().replaceChildren(el('div',{class:'crumb'},el('a',{href:'#saved'},'فوائدي')),el('h1',null,'فوائدي في صفحة واحدة'),
+  view().replaceChildren(el('h1',null,'فوائدي في صفحة واحدة'),
     empty?el('div',{class:'empty'},'لا شيء بعد. ظلّل أو اكتب فائدة تحت قراءة.'):el('div',{class:'stack'},
       el('div',{class:'row'},el('button',{class:'btn primary',type:'button',onclick:()=>copyText(t)},'انسخ الكل'),el('button',{class:'btn',type:'button',onclick:()=>saveFile('fawaid-'+today()+'.md',t,'text/markdown;charset=utf-8')},'احفظها ملفًا')),
       el('pre',{class:'doc'},t)))}
@@ -929,17 +1087,19 @@ function renderNotesDoc(){const t=notesDocText();const empty=t.split('\n').lengt
 /* ============ review ============ */
 let revOpen={};
 function renderReview(){const cards=dueCards();const R=fixReading();const total=Object.keys(R.rv).length;
-  if(!cards.length){view().replaceChildren(el('div',{class:'crumb'},el('a',{href:'#saved'},'فوائدي')),el('h1',null,'المراجعة'),el('div',{class:'empty'},total?'لا مراجعة اليوم. تعود إليك بطاقاتك في مواعيدها ('+ar(total)+' بطاقة).':'ما تظلّله وما تكتبه فائدةً يعود إليك هنا بعد يوم، ثم بعد ٣ أيام، ثم أسبوع، وهكذا.'));return}
+  if(!cards.length){view().replaceChildren(el('h1',null,'المراجعة'),el('div',{class:'empty'},total?'لا مراجعة اليوم. تعود إليك بطاقاتك في مواعيدها ('+ar(total)+' بطاقة).':'ما تظلّله وما تكتبه فائدةً يعود إليك هنا بعد يوم، ثم بعد ٣ أيام، ثم أسبوع، وهكذا.'));return}
   const c=cards[0];const m=RIDX[c.id];const shown=!!revOpen[c.key];
   let front,back;
   if(c.kind==='h'){const h=hlGroups(c.id).find(x=>x.g===c.g);const words=h.text.split(' ');
-    if(words.length>=6){const n=Math.max(2,Math.round(words.length/3)),s=Math.floor((words.length-n)/2);
-      front=el('div',{class:'quote big-q'},words.slice(0,s).join(' ')+' ',el('span',{class:'blank'},shown?words.slice(s,s+n).join(' '):'…………'),' '+words.slice(s+n).join(' '))}
+    // the blank covers words only (never the " … " between two highlighted stretches)
+    const isW=w=>/[\u0621-\u064A]/.test(w);const idx=words.map((w,i)=>isW(w)?i:-1).filter(i=>i>=0);
+    if(idx.length>=6){const n=Math.max(2,Math.round(idx.length/3)),s=idx[Math.floor((idx.length-n)/2)];let e=s;while(e<words.length&&e-s<n&&isW(words[e]))e++;
+      front=el('div',{class:'quote big-q'},words.slice(0,s).join(' ')+' ',el('span',{class:'blank'},shown?words.slice(s,e).join(' '):'…………'),' '+words.slice(e).join(' '))}
     else front=el('div',{class:'quote big-q'},shown?h.text:'…………');
     back=null}
   else{front=el('div',{class:'stack'},el('div',null,'ما الفائدة التي كتبتها من هذه القراءة؟'),shown?null:el('textarea',{rows:'2',id:'recall',placeholder:'اكتبها من ذاكرتك (اختياري)'}));
     back=shown?el('div',{class:'quote big-q'},R.f[c.id]):null}
-  view().replaceChildren(el('div',{class:'crumb'},el('a',{href:'#saved'},'فوائدي')),el('div',{class:'row'},el('h1',null,'المراجعة'),el('span',{class:'spacer'}),el('span',{class:'muted small'},ar(cards.length)+' للمراجعة')),
+  view().replaceChildren(el('div',{class:'row'},el('h1',null,'المراجعة'),el('span',{class:'spacer'}),el('span',{class:'muted small'},ar(cards.length)+' للمراجعة')),
     el('div',{class:'sheet stack',style:'margin-top:12px'},el('div',{class:'muted small'},(c.kind==='h'?'أكمل ما ظلّلته من: ':'من: ')+readTitle(m.x)+' · '+m.b.title),front,back,
       shown?el('div',{class:'row'},el('button',{class:'btn primary',type:'button',onclick:()=>{gradeCard(c.key,true);delete revOpen[c.key];renderReview()}},'تذكّرتها'),el('button',{class:'btn',type:'button',onclick:()=>{gradeCard(c.key,false);delete revOpen[c.key];renderReview()}},'لم أتذكّرها'),el('a',{class:'btn quiet',href:'#r-'+c.id,onclick:()=>{if(c.kind==='h')jumpG=c.g}},'افتح الموضع'))
         :el('div',null,el('button',{class:'btn primary',type:'button',onclick:()=>{revOpen[c.key]=1;renderReview()}},'اكشف'))))}
@@ -953,7 +1113,7 @@ function renderLog(){const R=fixReading();const t=dayNum(today());const wk=t-6,m
   const H=S.hifz.pieces||[];
   const fact=(n,l)=>el('div',null,el('b',null,n),el('span',null,l));
   const byDay={};for(const d of done.filter(d=>d[2]>=mo))(byDay[d[2]]=byDay[d[2]]||[]).push(d[0]);
-  view().replaceChildren(el('div',{class:'crumb'},el('a',{href:'#saved'},'فوائدي')),el('h1',null,'رحلتك'),el('p',{class:'muted'},'«أحبُّ الأعمال إلى الله أدومها وإن قلّ» (متفق عليه).'),
+  view().replaceChildren(el('h1',null,'رحلتك'),el('p',{class:'muted'},'«أحبُّ الأعمال إلى الله أدومها وإن قلّ» (متفق عليه).'),
     el('h2',{style:'margin-top:14px'},'القراءة'),el('div',{class:'facts'},fact(ar(inR(wk).length),'قراءة هذا الأسبوع'),fact(ar(inR(mo).length),'في آخر ٣٠ يومًا'),fact('نحو '+ar(mins(words(inR(mo))))+' د','وقت القراءة في الشهر'),fact(ar(done.length),'منذ البداية')),
     el('div',{class:'shelf',style:'margin-top:10px'},ORDER.map(k=>{const b=bookOf(k);const n=b.readings.length,r=b.readings.filter(x=>isRead(x.id)).length;return el('div',{class:'book'},el('span',{class:'t'},b.title),el('span',{class:'p num'},ar(r)+' من '+ar(n)),el('span',{class:'meter'},el('i',{style:'width:'+(100*r/n)+'%'})))})),
     el('h2',{style:'margin-top:18px'},'الورد'),el('div',{class:'facts'},fact(ar(pagesIn(wk)),'صفحة هذا الأسبوع'),fact(ar(pagesIn(mo)),'في آخر ٣٠ يومًا'),fact(ar(S.wird.khatmas||0),'ختمة')),
@@ -973,11 +1133,11 @@ function transferBox(){const inp=el('input',{type:'file',accept:'.json,applicati
 async function renderFind(){const q=el('input',{id:'q',type:'search',placeholder:'كلمة أو عبارة، مثل: التدبر، الليل، الخشوع',value:'','aria-label':'بحث'});
   const out=el('div',{'aria-live':'polite'});
   const go=async()=>{const term=q.value.trim();if(term.length<2){out.replaceChildren();return}out.replaceChildren(el('div',{class:'empty'},'جارٍ البحث…'));
-    const nt=norm(term);const res=[];
-    for(const k of ORDER){const m=await loadBody(k);for(const id in m){const r=m[id];for(let i=0;i<r.body.length;i++){const txt=r.body[i].r.filter(x=>x[0]!=='f').map(x=>x[1]).join('');const n=norm(txt);const at=n.indexOf(nt);if(at<0)continue;
+    const nt=norm(term.replace(/[{}﴿﴾]/g,'')).replace(/\s+/g,' ');const res=[];
+    for(const k of ORDER){const m=await loadBody(k);for(const id in m){const r=m[id];for(let i=0;i<r.body.length;i++){const txt=pretty(r.body[i].r.filter(x=>x[0]!=='f').map(x=>x[1]).join(''));const n=norm(txt.replace(/[﴿﴾]/g,''));const at=n.indexOf(nt);if(at<0)continue;
       res.push([RIDX[id],txt,at]);break}}}
     out.replaceChildren(el('div',{class:'muted small'},res.length?ar(res.length)+' قراءة':'لا نتائج'),...res.slice(0,80).map(([m,txt])=>{
-      const nn=norm(txt);let a=Math.max(0,nn.indexOf(nt)-60);// approximate: map on the original text by ratio
+      const nn=norm(txt.replace(/[﴿﴾]/g,''));let a=Math.max(0,nn.indexOf(nt)-60);// approximate: map on the original text by ratio
       const r=a/nn.length;const s=Math.floor(txt.length*r);const snip=(s>0?'…':'')+txt.slice(s,s+200)+'…';
       return el('div',{class:'res'},el('a',{href:'#r-'+m.x.id,onclick:()=>{hitTerm=term}},el('div',{class:'t'},readTitle(m.x)),el('div',{class:'muted small'},m.b.title),el('div',{class:'s'},snip)))}))};
   let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(go,300)});
@@ -1071,5 +1231,12 @@ function renderAbout(){view().replaceChildren(el('h1',null,'عن المصادر'
   el('p',{class:'muted small'},'تُحفظ قراءاتك وفوائدك وخطتاك في حسابك هنا، ولا يراها غيرك.')))}
 
 applyPrefs();render();startSync();
-if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){
+  // a new version is looked for each time the app comes back to the front; once it takes over, the page reloads once (not while typing)
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+  const swReload=()=>{if(typing()){document.addEventListener('focusout',()=>setTimeout(swReload,400),{once:true});return}
+    let t=0;try{t=+sessionStorage.getItem('aq-sw-reload')||0}catch(e){}if(Date.now()-t<30000)return;
+    try{sessionStorage.setItem('aq-sw-reload',String(Date.now()))}catch(e){return}location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)swReload()})}
 </script>

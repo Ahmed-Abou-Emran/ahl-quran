@@ -175,8 +175,9 @@ def mark_notes(paras, notes, log=None):
         out.append(np_)
     return out
 
-def words(p):
-    return sum(len(t.split()) for c, t in p if c != 'f')
+PAGE_MARK = re.compile(r'⦗[٠-٩]+⦘')
+def words(p):   # inline page marks are not words
+    return sum(len(PAGE_MARK.sub(' ', t).split()) for c, t in p if c != 'f')
 
 def plain(p):
     return ''.join(t for c, t in p if c != 'f')
@@ -189,9 +190,96 @@ def cut_score(prev, cur):
     """0 = don't cut between prev and cur, 1 = sentence end, 2 = start of a unit"""
     a, b = plain(prev['runs']), plain(cur['runs'])
     if HADITH_NO.match(b) or (UNIT.match(b) and END.search(a)): return 2
-    if prev['pid'] != cur['pid'] and not END.search(a): return 0
+    if prev['pids'][-1] != cur['pid'] and not END.search(a): return 0
     if re.search(r'[.؟!]\s*["»\)\]]?\s*$', a): return 1
     return 0
+
+# --- page breaks that cut a sentence -------------------------------------------------------------------------------
+# Shamela starts a new paragraph at every printed page, so a sentence (or a Qur'an quotation) that runs over the page
+# is cut in two. They are joined back only on clear evidence: a false join is worse than a missed one.
+PUNCTUATED = {'ajurri', 'ibnkathir'}   # al-Tibyan's edition has almost no punctuation: a missing full stop says nothing
+FUNC = set(norm(w) for w in """من في على إلى عن أن إن لا ما قد لم لن حتى ثم أو أم بل الذي التي الذين بن ابن أبي أبو عبد ذو ذي
+    كل بعض غير بين عند مع لما إذا لو كان كانت قال قالت يقول تقول فقال وقال فقالت يقال يا و لأن
+    لكن ولكن وإن فإن وأن أي إلا أنه أنها وهو وهي ومن وفي وعن ولا وما""".split())
+NONSTART = set(norm(w) for w in 'عنه عنها عنهما عنهم له لها لهم رواه أخرجه'.split())
+CLOSING = [norm(x) for x in ('والله أعلم', 'والله الموفق', 'الموفق لذلك', 'إن شاء الله', 'والله تعالى أعلم')]
+ISNAD = set(norm(w) for w in 'حدثنا أخبرنا وحدثنا وأخبرنا ثنا نا أنبأنا'.split())
+OPEN_CLOSE = ['{}', '«»', '()', '[]']
+# a new sentence in al-Tibyan's unpunctuated text («… قال | وهذا الذي أنكره …»)
+NEWSENT = set(norm(w) for w in 'وعن وقال وفي وروي وروى وروينا وهذا وهذه ولهذا وأما وكذا وقد وكذلك ومنها ومنهم'.split())
+
+def page_break_join(prev, cur, punctuated):
+    """why the paragraph `cur` (first on its page) continues `prev` (last on the page before), or None"""
+    a, b = plain(prev['runs']).rstrip(), plain(cur['runs']).lstrip()
+    if not a or not b or END.search(a): return None
+    na, nb = norm(a), norm(b)
+    if not na or not nb: return None
+    # the next page opens a new unit: a numbered hadith or item, a heading, a fresh isnad, verse lines
+    if HADITH_NO.match(b) or re.match(r'^\s*\*?\s*[٠-٩]+\s*[-–]', b) or UNIT.match(b) or b[0] in '[*٠١٢٣٤٥٦٧٨٩': return None
+    if nb.startswith('باب') or nb.split()[0] in ISNAD: return None
+    if prev.get('sub') or cur.get('sub') or any(na.endswith(x) for x in CLOSING): return None
+    # a quotation left open: «{… وَأَنزَلْنَا إِلَيْكُمْ» | «نُورًا مُبِينًا …}»
+    for o, c in OPEN_CLOSE:
+        if a.count(o) > a.count(c) and b.count(c) > b.count(o) and \
+                (o in '{«' or (len(a) - a.rindex(o) < 150 and nb.split()[0] not in NEWSENT)):
+            return 'open ' + o
+    if words(prev['runs']) <= 5 or words(cur['runs']) <= 5: return None   # a heading on either side
+    if re.search(r'[،,؛\-–=]$', a): return 'ends with ' + a[-1]
+    if nb.split()[0] in NONSTART: return 'opens with «%s»' % b.split()[0]
+    if na.split()[-1] in FUNC and nb.split()[0] not in NEWSENT: return 'ends with «%s»' % a.split()[-1]
+    return 'no full stop' if punctuated else None
+
+def ar_num(n): return ''.join(AR_DIG[int(c)] for c in str(n))
+JOINS = []
+def join_page_breaks(B, flat, heads, pidx):
+    """flat paragraphs -> (joined paragraphs, old index -> new index); `heads` are indices where a heading starts"""
+    out, remap = [], {}
+    for k, p in enumerate(flat):
+        prev = out[-1] if out else None
+        why = None
+        if prev is not None and k not in heads and p['i'] == 0 and prev['last'] \
+                and pidx[p['pid']] == pidx[prev['pids'][-1]] + 1:
+            why = page_break_join(prev, p, B['key'] in PUNCTUATED)
+        if not why:
+            out.append(dict(p)); remap[k] = len(out) - 1
+            continue
+        JOINS.append((B['key'], prev['pids'][-1], p['pid'], why, plain(prev['runs'])[-60:], plain(p['runs'])[:60]))
+        mark = '⦗%s⦘' % ar_num(p['pnum'])
+        runs = [list(r) for r in prev['runs']]
+        nxt = [list(r) for r in p['runs']]
+        if runs[-1][0] == nxt[0][0] and runs[-1][0] != 'f':   # one run over the break (a Qur'an quotation, a hadith)
+            runs[-1][1] = runs[-1][1].rstrip() + ' ' + mark + ' ' + nxt[0][1].lstrip(); nxt = nxt[1:]
+        elif runs[-1][0] not in ('f', 'q'):
+            runs[-1][1] = runs[-1][1].rstrip() + ' ' + mark + ' '
+        elif nxt[0][0] not in ('f', 'q'):
+            nxt[0][1] = ' ' + mark + ' ' + nxt[0][1].lstrip()
+        else:
+            runs.append(['', ' ' + mark + ' '])
+        for r in nxt:
+            if runs[-1][0] == r[0] and r[0] != 'f': runs[-1][1] += r[1]
+            else: runs.append(r)
+        prev.setdefault('idtext', plain(prev['runs']))
+        prev['runs'] = runs; prev['pids'] = prev['pids'] + [p['pid']]; prev['last'] = p['last']
+        remap[k] = len(out) - 1
+    remap[len(flat)] = len(out)
+    return out, remap
+
+# --- TOC labels that Shamela cut short ------------------------------------------------------------------------------
+def full_title(title, text):
+    """«[فصل] … قال الله تعالى كذ» -> «… كذا»: when the TOC label is a cut-off prefix of the heading's opening line,
+    finish its last word from the text, and run on past a dangling particle («… بالقراءة في» -> «… في الصبح»)"""
+    tw, xw = title.split(), text.split()
+    if len(tw) < 4 or len(xw) <= len(tw): return title
+    for t, x in zip(tw[:-1], xw):
+        if norm(t) != norm(x): return title
+    k = len(tw) - 1
+    last, word = norm(tw[k]), norm(xw[k])
+    if not last or not word.startswith(last): return title
+    if last == word and last not in FUNC: return title
+    out = tw[:k] + [xw[k]]
+    while norm(out[-1]) in FUNC and len(out) < len(xw) and len(out) < len(tw) + 4:
+        out.append(xw[len(out)])
+    return ' '.join(out)
 
 summary = []
 allbooks = []
@@ -202,16 +290,20 @@ for B in BOOKS:
         if pg: pages.append(pg)
     pages.sort(key=lambda p: p['pid'])
     # a hamesh that opens with unnumbered lines continues the previous page's last note («... =» / «= ...»)
-    last = None
+    # a note may run over several pages, so the pointer to the last real note survives pages whose hamesh is only
+    # a continuation; a page with no hamesh at all ends the chain
+    last, prev_pid = None, None   # last = (page, note number)
     for pg in pages:
         if pg['cont']:
             more = '\n'.join(pg['cont'])
-            if last is not None and last['pid'] == pg['pid'] - 1 and last['notes']:
-                n = max(last['notes'])
-                last['notes'][n] = re.sub(r'\s*=\s*$', '', last['notes'][n]) + '\n' + re.sub(r'^=\s*', '', more)
+            if last is not None and prev_pid == pg['pid'] - 1:
+                lp, n = last
+                lp['notes'][n] = re.sub(r'\s*=\s*$', '', lp['notes'][n]) + '\n' + re.sub(r'^=\s*', '', more)
             else:   # an unnumbered note of its own (الآجري p.170: the editor's closing words)
                 pg['notes'][0] = more
-        last = pg
+        if pg['notes'] and set(pg['notes']) != {0}: last = (pg, max(pg['notes']))
+        elif not pg['cont']: last = None
+        prev_pid = pg['pid']
     # merge TOC: keyed by (pid,title)
     seen = {}
     order = 0
@@ -230,7 +322,9 @@ for B in BOOKS:
         if pg['pid'] in drop: continue
         paras = mark_notes(pg['paras'], pg['notes'])
         for i, p in enumerate(paras):
-            flat.append(dict(pid=pg['pid'], pnum=pg['pnum'], i=i, runs=p))
+            # footnote runs carry their page, so that a paragraph can run over two pages
+            runs = [['f', (pg['pid'], t)] if c == 'f' else [c, t] for c, t in p]
+            flat.append(dict(pid=pg['pid'], pnum=pg['pnum'], i=i, runs=runs, pids=[pg['pid']], last=i == len(paras) - 1))
     notes = {pg['pid']: pg['notes'] for pg in pages}
     pnum = {pg['pid']: pg['pnum'] for pg in pages}
     # place each TOC node at a paragraph index
@@ -252,6 +346,7 @@ for B in BOOKS:
                 return k
         WARN.append('%s: heading not found on p%d, placed at page top: %s' % (B['key'], node['pid'], node['title'][:50]))
         return cands[0]
+    retitle = {}
     def subhead(k):
         """the editor's short marginal heading printed as its own line just above a [فصل] («إخلاص المعلم له»)"""
         if k <= 0 or k >= len(flat) or flat[k - 1]['pid'] != flat[k]['pid']: return False
@@ -260,6 +355,11 @@ for B in BOOKS:
                 and not re.search(r'[.:،,]$', t) and norm(t) != 'والله اعلم' and plain(flat[k]['runs']).lstrip().startswith('[فصل]'))
     for n in toc:
         n['at'] = locate(n)
+        if n['at'] < len(flat):
+            full = full_title(n['title'], plain(flat[n['at']]['runs']))
+            if full != n['title']:
+                retitle[n['title']] = full
+                WARN.append('%s p%d: TOC title completed from the text: …%s → …%s' % (B['key'], n['pid'], n['title'][-20:], full[-30:]))
         if B.get('subheads') and subhead(n['at']):
             n['at'] -= 1
             flat[n['at']]['runs'] = [['r', flat[n['at']]['runs'][0][1]]]; flat[n['at']]['sub'] = True
@@ -270,6 +370,9 @@ for B in BOOKS:
         parent = max(parent, key=lambda t: (t['at'], t['depth']))['path'][:n['depth']] if parent else []
         n['path'] = parent + [n['title']]
         toc.append(n)
+    # a paragraph that a printed page break cut mid-sentence is joined to its continuation, with an inline page mark
+    flat, remap = join_page_breaks(B, flat, {n['at'] for n in toc}, {pg['pid']: k for k, pg in enumerate(pages)})
+    for n in toc: n['at'] = remap[n['at']]
     # skip subtrees
     def skipped(n): return n.get('skip') or any(s in n['path'] for s in B['skip'])
     # boundaries; the text before the first TOC node (a book card) is not part of any chapter
@@ -335,11 +438,11 @@ for B in BOOKS:
         for k, pp in enumerate(parts):
             out.append(dict(node=r['node'], paras=pp, part=(k + 1, len(parts)) if len(parts) > 1 else None))
     # emit
-    refs, lastpara = {}, {}
+    refs, lastpara = set(), {}
     for r in out:
         for p in r['paras']:
-            lastpara[p['pid']] = p
-            refs.setdefault(p['pid'], set()).update(t for c, t in p['runs'] if c == 'f')
+            for pid in p['pids']: lastpara[pid] = p
+            refs.update(t for c, t in p['runs'] if c == 'f')
     items = []
     for k, r in enumerate(out):
         ps = r['paras']
@@ -349,7 +452,7 @@ for B in BOOKS:
             runs = []
             for c, t in p['runs']:
                 if c == 'f':
-                    key = (p['pid'], t)
+                    key = t
                     if key not in used: used[key] = len(used) + 1
                     runs.append(['f', used[key]])
                 else:
@@ -359,15 +462,17 @@ for B in BOOKS:
         # notes with no marker in the text (a misnumbered marker in the source, or an unnumbered note) are still shown,
         # under the reading that holds the end of their page
         for p in ps:
-            if lastpara.get(p['pid']) is p:
-                for num in sorted(notes[p['pid']]):
-                    if num not in refs.get(p['pid'], ()):
-                        fns.append(dict(n=len(fns) + 1, pg=p['pnum'], t=notes[p['pid']][num], x=1))
-                        WARN.append('%s p%d: note %d has no marker in the text; listed unanchored' % (B['key'], p['pid'], num))
-        path = [x for x in r['node']['path'] if x not in (B['title'],)]
-        title = r['node']['title']
+            for pid in p['pids']:
+                if lastpara.get(pid) is p:
+                    for num in sorted(notes[pid]):
+                        if (pid, num) not in refs:
+                            fns.append(dict(n=len(fns) + 1, pg=pnum[pid], t=notes[pid][num], x=1))
+                            WARN.append('%s p%d: note %d has no marker in the text; listed unanchored' % (B['key'], pid, num))
+        path = [retitle.get(x, x) for x in r['node']['path'] if x not in (B['title'],)]
+        title = retitle.get(r['node']['title'], r['node']['title'])
         first = ps[1] if ps[0].get('sub') and len(ps) > 1 else ps[0]   # ids predate the moved marginal headings
-        rid = B['key'] + '-' + hashlib.sha1((title + '|' + plain(first['runs'])[:200]).encode()).hexdigest()[:8]
+        # ids also predate the completed titles and the page-break joins: they hash the TOC label and the unjoined text
+        rid = B['key'] + '-' + hashlib.sha1((r['node']['title'] + '|' + first.get('idtext', plain(first['runs']))[:200]).encode()).hexdigest()[:8]
         while any(it['id'] == rid for it in items): rid += 'b'
         w = sum(words(p['runs']) for p in ps)
         vs = []
@@ -375,11 +480,11 @@ for B in BOOKS:
             rr = [x for x in p['runs'] if x[0] != 'f' and x[1].strip()]
             for j in range(len(rr) - 1):
                 if rr[j][0] == 'q' and rr[j + 1][0] == 'r' and re.match(r'^\s*\[[^\]]+:\s*[٠-٩]+', rr[j + 1][1]):
-                    qt = rr[j][1].strip().strip('{}').strip()
+                    qt = re.sub(r'\s*⦗[٠-٩]+⦘\s*', ' ', rr[j][1]).strip().strip('{}').strip()
                     if 20 <= len(qt) <= 160 and re.search(KW, norm(qt)):
                         vs.append([qt, rr[j + 1][1].strip()])
-        items.append(dict(id=rid, v=vs[:3] or None, t=title, path=path, part=r['part'], sp=[ps[0]['pid'], ps[-1]['pid']],
-                          pp=[ps[0]['pnum'], ps[-1]['pnum']], w=w, body=body, fn=fns))
+        items.append(dict(id=rid, v=vs[:3] or None, t=title, path=path, part=r['part'], sp=[ps[0]['pid'], ps[-1]['pids'][-1]],
+                          pp=[ps[0]['pnum'], pnum[ps[-1]['pids'][-1]]], w=w, body=body, fn=fns))
     ids = [x['id'] for x in items]
     assert len(ids) == len(set(ids)), 'dup ids ' + B['key']
     meta = {k: B[k] for k in ('key', 'id', 'title', 'author', 'died', 'edition', 'note')}
@@ -390,3 +495,6 @@ for B in BOOKS:
 json.dump(allbooks, open(f'{OUT}/books.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 for s in summary: print('book %s: %d pages, %d readings, %d words, %d footnotes' % s)
 for w in WARN: print('warn:', w)
+if os.environ.get('JOINS'):
+    for j in JOINS: print('join %s p%d|p%d [%s] …%s ⦗|⦘ %s…' % j)
+print('page-break joins:', {k: sum(1 for j in JOINS if j[0] == k) for k in ('ajurri', 'tibyan', 'ibnkathir')})

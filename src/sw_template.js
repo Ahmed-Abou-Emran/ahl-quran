@@ -1,6 +1,6 @@
 // Offline cache for أهل القرآن. Everything is stored at install, so the app works offline after its first open.
 // Shell (index.html, manifest, icons): network first with a 3 s limit, cache as fallback.
-// Data files (books, Qur'an text): cache first, each stored under a fingerprint of its content (H, written at build time),
+// Data files (books, Qur'an text) and the app's own fonts (fonts/*.woff2): cache first, each stored under a fingerprint of its content (H, written at build time),
 // in a cache that survives app updates; after a content change only the changed files are fetched again.
 const V='aq-shell-__VER__',C='aq-data';
 const H=__HASHES__;
@@ -21,7 +21,7 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
   if(u.origin===location.origin){
-    if(u.pathname.includes('/data/')){const key=keyOf(u);
+    if(u.pathname.includes('/data/')||u.pathname.includes('/fonts/')){const key=keyOf(u);
       e.respondWith(caches.open(C).then(c=>(key?c.match(key):Promise.resolve(null)).then(m=>m||fetch(r,{cache:'no-cache'}).then(res=>{if(res.ok&&key)return c.put(key,res.clone()).then(()=>res,()=>res);return res}))));return}
     const net=fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res});
     const cached=()=>caches.match(r,{ignoreSearch:true}).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):null));
