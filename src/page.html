@@ -400,6 +400,7 @@ async function flush(){if(!syncOn()||syncStop)return;for(const k of [...dirty]){
 function mergeDoc(k,local,remote){local=local||{};remote=remote||{};
   if(k==='reading'){const m={};for(const f of ['r','s','f','n','l','rv'])m[f]=Object.assign({},remote[f]||{},local[f]||{});
     m.h={};for(const id of new Set([...Object.keys(remote.h||{}),...Object.keys(local.h||{})])){const seen=new Set();const out=[];for(const x of [...((local.h||{})[id]||[]),...((remote.h||{})[id]||[])]){const key=x.slice(0,3).join(',');if(!seen.has(key)){seen.add(key);out.push(x)}}m.h[id]=normHL(out,m.rv,id)}
+    m.t={};for(const k2 of new Set([...Object.keys(remote.t||{}),...Object.keys(local.t||{})])){const seen=new Set();m.t[k2]=[];for(const x of [...((local.t||{})[k2]||[]),...((remote.t||{})[k2]||[])]){const key=x[0]+','+x[1];if(!seen.has(key)){seen.add(key);m.t[k2].push(x)}}m.t[k2]=tNorm(m.t[k2])}
     m.last=local.last||remote.last||null;m.u=Date.now();return m}
   const newer=(local.u||0)>=(remote.u||0)?local:remote,older=newer===local?remote:local;const m=JSON.parse(JSON.stringify(newer));
   if(k==='wird'){const prog=w=>(w.khatmas||0)*605+(w.pos||1);if(prog(older)>prog(m)){m.pos=older.pos;m.khatmas=older.khatmas;m.lastKhatma=older.lastKhatma}
@@ -786,7 +787,7 @@ function toggleNote(btn,n,note,open){const p=btn.closest('p');let box=p.nextElem
   const b=el('div',{class:'fnote','data-n':n,role:'note'},el('b',null,'حاشية '+ar(n)+(note?' · ص '+ar(note.pg):'')+': '),note?note.t:'');p.after(b);btn.setAttribute('aria-expanded','true')}
 
 /* ---- reading state helpers ---- */
-function fixReading(){const R=S.reading=Object.assign({r:{},s:{},f:{},n:{},l:{},h:{},rv:{},last:null},S.reading||{});for(const k of ['r','s','f','n','l','h','rv'])if(!R[k]||typeof R[k]!=='object')R[k]={};return R}
+function fixReading(){const R=S.reading=Object.assign({r:{},s:{},f:{},n:{},l:{},h:{},t:{},rv:{},last:null},S.reading||{});for(const k of ['r','s','f','n','l','h','t','rv'])if(!R[k]||typeof R[k]!=='object')R[k]={};return R}
 const hlOf=id=>fixReading().h[id]||[];
 function hlGroups(id){const by={};for(const x of hlOf(id)){(by[x[3]]=by[x[3]]||[]).push(x)}return Object.entries(by).map(([g,xs])=>({g,xs:xs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]),text:xs.map(x=>pretty(x[4])).join(' … ')}))}
 // highlights that overlap or touch become one group; the oldest group keeps its id and review card, the others' cards go
@@ -1163,7 +1164,11 @@ async function quoteCard({ quote, source, url }) {
 function renderSaved(){const R=fixReading();const tab=ls.get('aq-saved-tab')||'hl';
   const all=[];for(const b of BOOKS)for(const x of b.readings)all.push([b,x]);
   const lists={hl:all.filter(([b,x])=>hlOf(x.id).length),take:all.filter(([b,x])=>R.f[x.id]||R.n[x.id]),star:all.filter(([b,x])=>R.s[x.id]),again:all.filter(([b,x])=>R.l[x.id])};
-  const TABS=[['hl','التظليل'],['take','الفوائد والملاحظات'],['star','المهم'],['again','للإعادة']];
+  const tkeys=Object.keys(R.t).filter(k=>R.t[k].length).sort((p,q)=>{const x=p.split(':').slice(-2).map(Number),y=q.split(':').slice(-2).map(Number);return x[0]-y[0]||x[1]-y[1]});lists.taf=tkeys;if(tkeys.length&&!Q)loadQ().then(()=>{if(route==='saved')renderSaved()}).catch(()=>{});
+  const TABS=[['hl','التظليل'],['taf','من التفسير'],['take','الفوائد والملاحظات'],['star','المهم'],['again','للإعادة']];
+  const tafItem=k=>el('div',{class:'res'},el('div',{class:'muted small'},tkLabel(k)),el('div',{class:'stack',style:'gap:6px;margin-top:6px'},R.t[k].map(x=>el('div',{class:'row',style:'align-items:flex-start;flex-wrap:nowrap;gap:6px'},el('div',{class:'quote',style:'flex:1'},pretty(x[3])),
+    el('button',{class:'btn quiet',type:'button',style:'min-height:36px;padding:0 10px','aria-label':'انسخ',onclick:()=>copyText(pretty(x[3])+'\n\n— '+tkLabel(k))},'انسخ'),
+    el('button',{class:'btn quiet',type:'button',style:'min-height:36px;padding:0 10px','aria-label':'أزل التظليل',onclick:()=>{const l=R.t[k].filter(y=>y!==x);if(l.length)R.t[k]=l;else delete R.t[k];touch('reading');renderSaved()}},'أزل')))));
   const item=([b,x])=>el('div',{class:'res'},el('a',{href:'#r-'+x.id},el('div',{class:'t'},R.s[x.id]?el('span',{class:'r','aria-label':'مهم'},icon('star','sm on'),' '):null,readTitle(x)),el('div',{class:'muted small'},b.title+(isRead(x.id)?' · قرأتها':''))),
     tab==='hl'?el('div',{class:'stack',style:'gap:6px;margin-top:6px'},hlGroups(x.id).map(h=>el('a',{class:'quote',href:'#r-'+x.id,onclick:()=>{jumpG=h.g}},h.text))):null,
     tab==='take'&&R.f[x.id]?el('div',{class:'s',style:'color:var(--ink)'},'فائدتك: '+R.f[x.id]):null,tab==='take'&&R.n[x.id]?el('div',{class:'s',style:'white-space:pre-line'},R.n[x.id]):null);
@@ -1171,10 +1176,11 @@ function renderSaved(){const R=fixReading();const tab=ls.get('aq-saved-tab')||'h
   view().replaceChildren(el('h1',null,'فوائدي'),
     el('div',{class:'row',style:'margin:10px 0'},el('a',{class:'btn'+(due?' primary':''),href:'#review'},due?'راجع ('+ar(due)+')':'المراجعة'),el('a',{class:'btn quiet',href:'#notesdoc'},'فوائدي في صفحة واحدة'),el('a',{class:'btn quiet',href:'#log'},'رحلتك')),
     el('div',{class:'chips',role:'tablist'},TABS.map(([k,t])=>el('button',{class:'chip',type:'button',role:'tab','aria-pressed':String(tab===k),onclick:()=>{ls.set('aq-saved-tab',k);renderSaved()}},t+' ('+ar(lists[k].length)+')'))),
-    lists[tab].length?el('div',null,lists[tab].map(item)):el('div',{class:'empty'},{hl:'حدّد جملة في أي قراءة واختر «ظلّل»، فتظهر هنا وتعود إليك في المراجعة.',take:'اكتب فائدتك أو ملاحظاتك تحت أي قراءة، فتُجمع هنا.',star:'علّم القراءة بالنجمة في الشريط السفلي لتجدها هنا.',again:'علامة «أعيد قراءتها» في الشريط السفلي تضع القراءة هنا لتعود إليها.'}[tab]))}
+    lists[tab].length?el('div',null,lists[tab].map(tab==='taf'?tafItem:item)):el('div',{class:'empty'},{taf:'حدّد جملة من التفسير في مقال اليوم أو عند آية في وردك واختر «ظلّل»، فتُحفظ هنا.',hl:'حدّد جملة في أي قراءة واختر «ظلّل»، فتظهر هنا وتعود إليك في المراجعة.',take:'اكتب فائدتك أو ملاحظاتك تحت أي قراءة، فتُجمع هنا.',star:'علّم القراءة بالنجمة في الشريط السفلي لتجدها هنا.',again:'علامة «أعيد قراءتها» في الشريط السفلي تضع القراءة هنا لتعود إليها.'}[tab]))}
 function notesDocText(){const R=fixReading();const out=['فوائدي من «أهل القرآن» — '+fmtDate(today()),''];
   for(const k of allKeys()){const b=bookOf(k);const rs=b.readings.filter(x=>hlOf(x.id).length||R.f[x.id]||R.n[x.id]);if(!rs.length)continue;out.push('## '+b.title+' — '+b.author,'');
     for(const x of rs){out.push('### '+readTitle(x)+' (ص '+ar(x.pp[0])+')');if(R.f[x.id])out.push('الفائدة: '+R.f[x.id]);for(const h of hlGroups(x.id))out.push('> '+h.text);if(R.n[x.id])out.push('ملاحظة: '+R.n[x.id]);out.push('')}}
+  const tk=Object.keys(R.t).filter(k=>R.t[k].length);if(tk.length){out.push('## ما ظلّلته من التفسير','');for(const k of tk){out.push('### '+tkLabel(k));for(const x of R.t[k])out.push('> '+pretty(x[3]));out.push('')}}
   return out.join('\n')}
 function renderNotesDoc(){const t=notesDocText();const empty=t.split('\n').length<4;
   view().replaceChildren(el('h1',null,'فوائدي في صفحة واحدة'),
@@ -1312,8 +1318,47 @@ async function tafField(k,f,depth){depth=depth||0;if(depth>4)return null;const [
   if(typeof v==='string')return v[0]==='@'?via(v.slice(1).trim()):null;
   v=v[f];if(typeof v!=='string'||!v.trim())return null;if(v[0]==='@')return via(v.slice(1).trim());return {t:v}}
 // the text as paragraphs, the Qur'an it quotes {…} set as ﴿…﴾
-function tafParas(t){return t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=el('p');
-  for(const part of line.split(/(\{[^{}]*\})/)){if(!part)continue;if(part[0]==='{'&&part.endsWith('}'))p.append(el('span',{class:'qv'},part.slice(1,-1).trim()));else p.append(part)}return p})}
+// With a key, every text node remembers where it sits in the source text (TSEG), and saved highlights are painted.
+const TSEG=new WeakMap();
+function tNorm(list){list=list.map(x=>x.slice()).sort((p,q)=>p[0]-q[0]);const out=[];for(const x of list){const l=out[out.length-1];if(l&&x[0]<=l[1]){if(x[1]>l[1]){l[3]=l[3]+x[3].slice(l[1]-x[0]);l[1]=x[1]}}else out.push(x)}return out}
+function tMarks(key,t){const out=[];for(const x of (fixReading().t[key]||[])){if(t.slice(x[0],x[1])===x[3])out.push(x);else{const k=t.indexOf(x[3]);if(k>=0)out.push([k,k+x[3].length,x[2],x[3]])}}return out}
+function tafParas(t,key){const marks=key?tMarks(key,t):[];
+  const put=(p,text,o)=>{if(!key){p.append(text);return}
+    const cuts=[...new Set([0,text.length,...marks.flatMap(m=>[m[0]-o,m[1]-o]).filter(c=>c>0&&c<text.length)])].sort((x,y)=>x-y);
+    for(let i=0;i<cuts.length-1;i++){const s=text.slice(cuts[i],cuts[i+1]);const at=o+cuts[i];const nd=document.createTextNode(s);TSEG.set(nd,{key,o:at});
+      const hit=marks.find(m=>m[0]<=at&&at<m[1]);if(hit)p.append(el('mark',{class:'hl thl','data-g':hit[2],'data-tk':key},nd));else p.append(nd)}};
+  const out=[];const re=/[^\n]+/g;let m;
+  while((m=re.exec(t))){const raw=m[0];const lead=raw.length-raw.trimStart().length;const line=raw.trim();if(!line)continue;const p=el('p');let o=m.index+lead;
+    for(const part of line.split(/(\{[^{}]*\})/)){if(!part)continue;
+      if(part[0]==='{'&&part.endsWith('}')){const inner=part.slice(1,-1);const il=inner.length-inner.trimStart().length;const sp=el('span',{class:'qv'});put(sp,inner.trim(),o+1+il);p.append(sp)}else put(p,part,o);
+      o+=part.length}
+    out.push(p)}
+  return out}
+// a block of tafsir that can be highlighted: filled now, and again whenever its highlights change
+function tafFill(box,key,t,head){box.dataset.tk=key;box._taf={t,head:(head||[]).filter(Boolean)};box.replaceChildren(...box._taf.head,...tafParas(t,key))}
+function tafRepaint(key){for(const box of document.querySelectorAll('[data-tk]')){if(box.dataset.tk===key&&box._taf)box.replaceChildren(...box._taf.head,...tafParas(box._taf.t,key))}}
+function tkLabel(key){const p=key.split(':');const f=p[0];const s=+p[p.length-2],a=+p[p.length-1];const ref=Q&&Q.s[s-1]?Q.s[s-1][0]+' '+ar(a):s+':'+a;
+  return (f==='sa'?'السعدي، «تيسير الكريم الرحمن»':f==='ik'?'ابن كثير، «تفسير القرآن العظيم»':'تأمّل مقترح')+'، عند '+ref}
+function tSelection(){const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;const rg=sel.getRangeAt(0);const root=rg.commonAncestorContainer.nodeType===1?rg.commonAncestorContainer:rg.commonAncestorContainer.parentElement;
+  const host=root&&(root.closest('[data-tk]')||root);if(!host||!host.querySelector&&!TSEG.get(rg.commonAncestorContainer))return null;
+  const tw=document.createTreeWalker(rg.commonAncestorContainer.nodeType===3?rg.commonAncestorContainer.parentNode:rg.commonAncestorContainer,NodeFilter.SHOW_TEXT);let nd;let key=null,a=1e9,b=-1;
+  while((nd=tw.nextNode())){const sg=TSEG.get(nd);if(!sg||!rg.intersectsNode(nd))continue;if(key&&sg.key!==key)break;// one block at a time: the first one the selection touches
+    let x=0,y=nd.length;if(nd===rg.startContainer)x=rg.startOffset;if(nd===rg.endContainer)y=rg.endOffset;if(y<=x)continue;key=sg.key;a=Math.min(a,sg.o+x);b=Math.max(b,sg.o+y)}
+  if(!key||b<=a)return null;const box=[...document.querySelectorAll('[data-tk]')].find(e=>e.dataset.tk===key&&e._taf);if(!box)return null;
+  const [s,e]=snap(box._taf.t,a,b);if(e<=s||!/[\u0621-\u064A]/.test(box._taf.t.slice(s,e)))return null;return {key,a:s,b:e,text:box._taf.t.slice(s,e)}}
+let tSel=null,tSelT=null;
+function tBar(mode,info){hideBar();const btn=(t,f,cls)=>el('button',{class:'btn'+(cls||''),type:'button',onmousedown:e=>e.preventDefault(),onclick:f},t);
+  const R=fixReading();const done=()=>{tSel=null;try{getSelection().removeAllRanges()}catch(e){}hideBar()};
+  const text=()=>mode==='mark'?((R.t[info.key]||[]).find(x=>x[2]===info.g)||[])[3]||'':((tSelection()||tSel||{}).text||'');
+  const quote=()=>pretty(text())+'\n\n— '+tkLabel(info.key);
+  const kids=[mode==='mark'?btn('أزل التظليل',()=>{const l=(R.t[info.key]||[]).filter(x=>x[2]!==info.g);if(l.length)R.t[info.key]=l;else delete R.t[info.key];touch('reading');hideBar();tafRepaint(info.key)})
+    :btn('ظلّل',()=>{const c=tSelection()||tSel;if(!c)return;R.t[c.key]=tNorm((R.t[c.key]||[]).concat([[c.a,c.b,Date.now().toString(36),c.text]]));touch('reading');done();tafRepaint(c.key);toast('ظُلِّل وحُفظ في «فوائدي»')},' primary'),
+    btn('انسخ',()=>{const q=text()&&quote();if(q)copyText(q);done()}),btn('شارك',()=>{const q=text()&&quote();if(q)shareText(q);done()})];
+  const bar=el('div',{class:'hlbar',role:'toolbar','aria-label':mode==='mark'?'تظليل التفسير':'نص التفسير المحدد',style:'z-index:40'},el('div',{class:'wrap row'},...kids));document.body.append(bar);
+  const ab=$('.abar');if(ab&&!$('.sheetx')){ab.classList.remove('away');bar.style.bottom=(ab.offsetHeight+8)+'px'}}
+document.addEventListener('selectionchange',()=>{const c=tSelection();if(c)tSel=c;clearTimeout(tSelT);tSelT=setTimeout(()=>{const cur=tSelection();const bar=$('.hlbar');const mine=bar&&bar.getAttribute('aria-label')==='نص التفسير المحدد';
+  if(cur){tSel=cur;if(!mine)tBar('sel',cur)}else if(mine)hideBar()},250)});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('.hlbar'))return;const sel=getSelection();if(sel&&!sel.isCollapsed)return;const m=t.closest('mark.thl');if(m)tBar('mark',{key:m.dataset.tk,g:m.dataset.g})});
 const TT={sa:'السعدي',ik:'ابن كثير',ta:'تأمّل'};
 const TSRC={sa:'تيسير الكريم الرحمن — عبد الرحمن السعدي',ik:'تفسير القرآن العظيم — ابن كثير'};
 const tabsOn=()=>{const off=S.prefs.tafOff||[];return ['sa','ik','ta'].filter(t=>!off.includes(t))};
@@ -1325,12 +1370,13 @@ function ayahSheet(x,list){const ay=Q.s[x.s-1][1][x.a-1].replace(/^۞\s*/,'');co
   const paint=async()=>{if(tabs)for(const b of tabs.children){const o=b.dataset.t===cur;b.setAttribute('aria-pressed',String(o));b.setAttribute('aria-selected',String(o))}
     const tok=++tafTok;const sx=$('.sheetx');if(sx)sx.scrollTop=0;
     if(!cur){body.replaceChildren(el('p',{class:'muted'},'أخفيت مصادر التفسير كلها. ',el('button',{class:'linkish',type:'button',onclick:()=>topicSheet()},'اختر ما يظهر')));return}
-    if(cur==='ta'){body.replaceChildren(el('div',{class:'aib'},'تأمّل مقترح — ليس من كلام المفسّرين'),...tafParas(x.n));return}
+    if(cur==='ta'){tafFill(body,'ta:'+(T?T.id:'x')+':'+x.k,x.n,[el('div',{class:'aib'},'تأمّل مقترح — ليس من كلام المفسّرين')]);return}
+    delete body.dataset.tk;body._taf=null;
     body.replaceChildren(el('div',{class:'srcl'},TSRC[cur]),el('p',{class:'muted'},'…'));
     const r=await tafField(x.k,cur);if(tok!==tafTok)return;
     if(!r||r.err){body.replaceChildren(el('div',{class:'srcl'},TSRC[cur]),el('p',{class:'muted'},r&&r.err?'تعذّر تحميل التفسير الآن. تحقّق من الاتصال، ثم افتح الآية مرة أخرى.':'لا كلام لهذا التفسير عند هذه الآية بعينها.'));return}
     let grp=null;if(r.from&&r.from!==x.k){const [fs,fa]=r.from.split(':').map(Number);grp=el('div',{class:'grpn'},'فسّرها مع ما قبلها، بدءًا من '+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
-    body.replaceChildren(...[el('div',{class:'srcl'},TSRC[cur]),grp,...tafParas(r.t)].filter(Boolean))};
+    tafFill(body,cur+':'+(r.from||x.k),r.t,[el('div',{class:'srcl'},TSRC[cur]),grp])};
   const i=list?list.findIndex(y=>y.k===x.k):-1;
   const step=(d,label)=>{const y=i>=0&&list[i+d];return el('button',{class:'btn quiet',type:'button',disabled:!y,onclick:()=>{const m=document.querySelector('.ay[data-k="'+y.k+'"]');if(m){m.scrollIntoView({block:'center'});flash(m)}ayahSheet(y,list)}},label)};
   const s=sheet((T?T.name+' · ':'')+ayRef(x),
@@ -1375,7 +1421,7 @@ async function renderWirdTopic(){const v=view();const tok=readTok;const again=!!
   list.forEach((x,i)=>{const ay=Q.s[x.s-1][1][x.a-1].replace(/^۞\s*/,'');
     const sec=el('section',{class:'tsec','data-k':x.k},el('h2',null,el('span',{class:'no'},ar(i+1)),ayRef(x),inWird?null:el('span',{class:'muted small'},' · ص '+ar(pageOfAyah(x.s,x.a)))),
       el('div',{class:'aytext'},ay,' ',el('span',{class:'an'},'﴿'+ar(x.a)+'﴾')));
-    if(on.includes('ta')&&x.n)sec.append(el('div',{class:'tafs tnote'},el('div',{class:'aib'},'تأمّل مقترح — ليس من كلام المفسّرين'),...tafParas(x.n)));
+    if(on.includes('ta')&&x.n){const nb=el('div',{class:'tafs tnote'});tafFill(nb,'ta:'+T.id+':'+x.k,x.n,[el('div',{class:'aib'},'تأمّل مقترح — ليس من كلام المفسّرين')]);sec.append(nb)}
     for(const f of ['sa','ik']){if(!on.includes(f))continue;const box=el('div',{class:'tafs'},el('div',{class:'srcl'},TSRC[f]),el('p',{class:'muted'},'…'));
       // Ibn Kathir runs long: it opens on request when al-Sa'di is shown too
       const fold=f==='ik'&&on.includes('sa');const holder=fold?el('details',{class:'more tik'},el('summary',null,'تفسير ابن كثير لهذه الآية'),box):box;sec.append(holder);
@@ -1384,7 +1430,7 @@ async function renderWirdTopic(){const v=view();const tok=readTok;const again=!!
         const from=t.from||x.k;const key=f+from;
         if(shown[key]){const note=el('p',{class:'grpn'},(f==='sa'?'السعدي':'ابن كثير')+' فسّرها مع '+shown[key]+'، وكلامه هناك أعلاه.');if(fold)holder.replaceWith(note);else box.replaceChildren(note);return}
         shown[key]=ayRef(x);let grp=null;if(from!==x.k){const [fs,fa]=from.split(':').map(Number);grp=el('div',{class:'grpn'},'فسّرها مع ما قبلها، بدءًا من '+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
-        box.replaceChildren(...[el('div',{class:'srcl'},TSRC[f]),grp,...tafParas(t.t)].filter(Boolean))}).catch(()=>{})}
+        tafFill(box,key.slice(0,2)+':'+from,t.t,[el('div',{class:'srcl'},TSRC[f]),grp])}).catch(()=>{})}
     art.append(sec)});
   if(!on.length)art.append(el('p',{class:'muted'},'أخفيت مصادر التفسير كلها. ',el('button',{class:'linkish',type:'button',onclick:()=>topicSheet()},'اختر ما يظهر')));
   art.append(el('div',{class:'wr-end'},el('a',{class:'btn primary',href:'#wird-read'},r.done?'اقرأ ما قرأته اليوم':'اقرأ وردك الآن'),el('div',{class:'muted small'},'آيات المقال معلّمة في نص وردك.')));
