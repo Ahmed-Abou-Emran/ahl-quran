@@ -404,6 +404,57 @@ mark.hl{background:var(--gold-soft);color:inherit;border-radius:2px;padding:0 1p
 .fn,.fnjump,.isnad{position:relative}
 .fn::after,.fnjump::after,.isnad::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,40px);height:max(100%,40px);transform:translate(-50%,-50%)}
 .take details.more{margin-top:10px}
+/* wird reader: the day's pages as a mushaf; a topic's ayat softly marked in gold */
+.wr-head{display:flex;flex-direction:column;gap:2px;padding:2px 0 12px;max-width:var(--mw,30em);margin:0 auto}
+.wr-head .k{font-size:.8rem;color:var(--gold);font-weight:600}
+.wr-head h1{font-family:var(--f-body);font-weight:700;font-size:1.35rem;line-height:1.6}
+.topicpill{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:8px;min-height:36px;padding:0 6px 0 14px;border:1px solid var(--edge);border-radius:var(--pill);background:transparent;color:var(--ink);font-size:.88rem}
+.topicpill b{font-weight:600;color:var(--accent)}
+.topicpill .i{color:var(--muted)}
+.tline{display:block;font-size:.82rem;color:var(--gold);margin-top:2px}
+.tcard{max-width:var(--mw,30em);margin:0 auto 6px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--gold-soft);border-radius:var(--r2);padding:12px 14px}
+.tcard .lead{font-family:var(--f-body);font-weight:700;font-size:1.02rem;line-height:1.7}
+.tcard .chips{margin-top:10px;gap:6px}
+.tcard .chip{min-height:36px;padding:0 12px;font-size:.88rem;border-color:var(--gold-soft);background:color-mix(in srgb,var(--gold-soft) 30%,transparent)}
+.mushaf{max-width:var(--mw,30em);margin:0 auto}
+.mp{padding-top:14px}
+.mp .tx{margin:0;font-family:var(--f-quran);font-size:calc(var(--read) * 1.3);line-height:calc(var(--lh) + .45);text-align:justify;color:var(--ink);overflow-wrap:anywhere}
+.sura{margin:10px 0 4px;text-align:center;border-block:3px double var(--gold-soft);padding:4px 0;font-family:var(--f-body);font-weight:700;font-size:1.05rem;color:var(--gold);background:color-mix(in srgb,var(--gold-soft) 22%,transparent)}
+.basm{text-align:center;font-family:var(--f-quran);font-size:calc(var(--read) * 1.3);line-height:2.4;color:var(--ink)}
+.ay{border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ay .an{color:var(--gold);font-size:.72em;padding:0 .08em;white-space:nowrap;text-decoration:none}
+.ay .rub{color:var(--gold)}
+.ay.tg{background:color-mix(in srgb,var(--gold-soft) 38%,transparent);border-radius:6px;cursor:pointer;padding:0 3px;text-decoration:underline 1px color-mix(in srgb,var(--gold) 45%,transparent);text-underline-offset:.55em;text-decoration-skip-ink:none;-webkit-tap-highlight-color:transparent}
+.ay.tg:focus-visible{outline:2px solid var(--accent)}
+@media (hover:hover){.ay.tg:hover{background:var(--gold-soft)}}
+.ay.flash{animation:ayflash 1.6s ease-out}
+@keyframes ayflash{0%,30%{background:var(--gold-soft);box-shadow:0 0 0 3px var(--gold-soft)}}
+@media (prefers-reduced-motion:reduce){.ay.flash{animation:none}}
+.pf{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.pf i{flex:1;height:1px;background:var(--line)}
+.pf b{color:var(--gold);font-weight:500;font-size:.85rem}
+.wr-end{max-width:var(--mw,30em);margin:26px auto 0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.wr-end .btn{min-width:14em}
+.schol{max-width:var(--mw,30em);margin:30px auto 0;border-top:1px solid var(--line);padding-top:16px}
+.schol h2{margin-bottom:10px}
+.scard{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);text-decoration:none;color:inherit}
+.scard .k{font-size:.78rem;color:var(--gold);font-weight:600}
+.scard b{font-family:var(--f-body);font-size:1.05rem;line-height:1.7}
+.sheetx .schol{margin-top:6px;padding-top:12px}
+.tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* an ayah's sheet: the ayah, the sources side by side, the text long and calm */
+.tsheet .aytext{font-family:var(--f-quran);font-size:1.22rem;line-height:2.2;background:var(--sunk);border-radius:var(--r2);padding:8px 14px}
+.tsheet .aytext .an{color:var(--gold);font-size:.8em}
+.tsheet .tsw{position:sticky;top:-14px;z-index:1;align-self:flex-start;background:var(--surface);box-shadow:0 0 0 6px var(--surface)}
+.tsheet .tsw button{min-width:5.5em}
+.tafs{font-family:var(--f-body);font-size:var(--read);line-height:var(--lh);min-height:30vh}
+.tafs p{margin:0 0 .8em}
+.tafs .qv{font-family:var(--f-quran);font-size:1.05em}
+.tafs .qv::before{content:"﴿";color:var(--gold);padding-inline-end:.12em}
+.tafs .qv::after{content:"﴾";color:var(--gold);padding-inline-start:.12em}
+.srcl{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.grpn{font-family:var(--f-ui);font-size:.8rem;color:var(--gold);margin:-4px 0 8px}
+.aib{display:inline-block;font-family:var(--f-ui);font-size:.78rem;color:var(--gold);border:1px dashed var(--gold);border-radius:var(--pill);padding:1px 10px;margin-bottom:10px}
 </style>
 
 <div id="app" dir="rtl" lang="ar">
@@ -510,7 +561,7 @@ async function startSync(){
         if(canon(v)!==canon(S[d.id])){S[d.id]=v;changed=true}}
       if(!S.hifz.pieces)S.hifz.pieces=[];fixReading();if(!S.prefs)S.prefs={isnad:1,size:1};
       saveLocal();applyPrefs();if(dirty.size)flush();
-      if(changed&&!typing()){if(route.startsWith('r-')){const id2=route.slice(2);const m=RIDX[id2];if(m)bottomBar(id2,m.b.readings[m.i+1])}else render()}
+      if(changed&&!typing()){if(route==='wird-read')wirdQuietRefresh();else if(route.startsWith('r-')){const id2=route.slice(2);const m=RIDX[id2];if(m)bottomBar(id2,m.b.readings[m.i+1])}else render()}
     },()=>{});
   }catch(e){}
 }
@@ -562,7 +613,7 @@ async function sbPull(){if(!SBA())return;if(sbPulling)return sbPulling;
 async function sbStart(){if(!SBA()){sbPaint();return}try{await sbPull()}catch(e){if(e&&e.code==='revoked')sbSignOut(true);sbPaint()}}
 function sbSignOut(expired){AUTH=null;sbReady=false;ls.set('aq-signed-out','1');for(const k in SEEN)delete SEEN[k];saveSeen();
   if(expired)toast('انتهى دخولك إلى حسابك؛ ادخل مرة أخرى لتستمر المزامنة');sbPaint()}
-function softRefresh(){if(typing())return;if(route.startsWith('r-')){const id=route.slice(2);const m=RIDX[id];if(m)bottomBar(id,m.b.readings[m.i+1])}else render()}
+function softRefresh(){if(typing())return;if(route==='wird-read')wirdQuietRefresh();else if(route.startsWith('r-')){const id=route.slice(2);const m=RIDX[id];if(m)bottomBar(id,m.b.readings[m.i+1])}else render()}
 if(sbAvail()){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SBA())sbPull().catch(()=>{})});
   addEventListener('online',()=>{if(SBA())sbPull().then(flush).catch(()=>{})});
@@ -614,12 +665,22 @@ const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTARE
 let BOOKS=null;const BODY={};let Q=null;
 const RIDX={};// id -> {b, i}
 async function loadBooks(){if(BOOKS)return BOOKS;const r=await fetch('data/books.json');BOOKS=await r.json();
-  for(const b of BOOKS)b.readings.forEach((x,i)=>{RIDX[x.id]={b,i,x}});return BOOKS}
+  for(const b of BOOKS){b.readings.forEach((x,i)=>{RIDX[x.id]={b,i,x}});const w=GRADE_NOTE[b.key];if(w){b.rnote=w;if(!b.note.includes(w))b.note=(b.note?b.note.trim()+' ':'')+w}}
+  for(const id of FABRICATED)if(RIDX[id])RIDX[id].x.fab=1;
+  return BOOKS}
+// the topic books carry weak and a few fabricated reports: the reader is sent to the editor's grading in the footnotes (book page and every reading)
+const GRADE_NOTE={
+  jami:'ويسوق ابن رجب أحيانًا أحاديث ضعيفة الإسناد عن قصد، في الترغيب والترهيب أو ليبيّن علّتها؛ فاقرأ حكم المحققَين في الحاشية قبل أن تنسب حديثًا إلى النبي ﷺ، ففي بعضها حكمٌ بأنه موضوع.',
+  uddah:'وفي الكتاب أحاديث وآثار ضعيفة، وقليل منها حكم المحقق بأنه موضوع؛ فاقرأ حكمه في الحاشية قبل أن تنسب حديثًا إلى النبي ﷺ.',
+  tuhfa:'وفي الكتاب أحاديث وآثار ضعيفة، وقليل منها حكم المحقق بأنه موضوع؛ فاقرأ حكمه في الحاشية قبل أن تنسب حديثًا إلى النبي ﷺ.'};
+const FABRICATED=['jami-1139ec3c','uddah-70051dfc','tuhfa-9de9a76c'];// readings holding a report the editor calls fabricated
 async function loadBody(key){if(BODY[key])return BODY[key];const r=await fetch('data/'+key+'.json');const a=await r.json();const m={};for(const x of a)m[x.id]=x;BODY[key]=m;return m}
 async function loadQ(){if(Q)return Q;const r=await fetch('data/quran.json');Q=await r.json();for(const x of Q.s)x[0]=x[0].replace(/\u0627\u0653/g,'\u0622').replace(/\u0671/g,'\u0627').replace(HAR,'');
   Q.len=Q.s.map(s=>s[1].map(a=>a.replace(/\s+/g,'').length));return Q}
-const ORDER=['tibyan','ajurri','ibnkathir'];
-const SHORT={ajurri:'الآجري',tibyan:'النووي',ibnkathir:'ابن كثير'};
+const ORDER=['tibyan','ajurri','ibnkathir'];// the daily reading goes through these, in this order
+const SHORT={ajurri:'الآجري',tibyan:'النووي',ibnkathir:'ابن كثير',jami:'ابن رجب',uddah:'ابن القيم',tuhfa:'ابن القيم'};
+const topicShelf=()=>BOOKS.map(b=>b.key).filter(k=>!ORDER.includes(k));// books read by topic, from the wird
+const allKeys=()=>ORDER.concat(topicShelf());
 const bookOf=k=>BOOKS.find(b=>b.key===k);
 const isRead=id=>!!S.reading.r[id];
 function nextReading(){
@@ -691,13 +752,15 @@ function importOld(surahNums){// already memorised surahs, split into ~page piec
 const view=()=>$('#view');
 let route='home';
 const TABS=['home','wird','hifz','library','find'];
-function nav(){for(const a of document.querySelectorAll('.tabs a,.bar a.tb')){const n=a.dataset.n;const on=route===n||(n==='library'&&(route.startsWith('b-')||route.startsWith('r-')||['saved','review','notesdoc','log'].includes(route)));if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  document.body.classList.toggle('reading-route',route.startsWith('r-'));
+const readingRoute=()=>route.startsWith('r-')||route==='wird-read';// the routes that read: no tab bar, their own bottom bar
+function nav(){for(const a of document.querySelectorAll('.tabs a,.bar a.tb')){const n=a.dataset.n;const on=route===n||(n==='wird'&&route==='wird-read')||(n==='library'&&(route.startsWith('b-')||route.startsWith('r-')||['saved','review','notesdoc','log'].includes(route)));if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  document.body.classList.toggle('reading-route',readingRoute());
   // the five sections show the name; anything under them shows the way back, named after where it leads
   const up=upOf(route),brand=$('.brand'),back=$('.back');brand.hidden=!!up;back.hidden=!up;
   if(up){back.href='#'+up[0];back.querySelector('span').textContent=up[1];back.setAttribute('aria-label','رجوع إلى '+up[1])}
   const bar=$('.bar');bar.classList.remove('away');barLine()}
 function upOf(r){if(TABS.includes(r))return null;
+  if(r==='wird-read')return ['wird','الورد'];
   if(r.startsWith('r-')){const m=BOOKS&&RIDX[r.slice(2)];return m?['b-'+m.b.key,m.b.title]:['library','الكتب']}
   if(r.startsWith('b-')||r==='saved')return ['library','الكتب'];
   if(r==='review'||r==='notesdoc'||r==='log')return ['saved','فوائدي'];
@@ -713,6 +776,7 @@ async function render(){
   if(route.startsWith('r-'))nav();// the way back names the book, known once the books are in
   if(route==='home')return renderHome();
   if(route==='wird')return renderWird();
+  if(route==='wird-read')return renderWirdRead();
   if(route==='hifz')return renderHifz();
   if(route==='library')return renderLibrary();
   if(route==='saved')return renderSaved();
@@ -736,7 +800,7 @@ function verseOfDay(){// a verse the books themselves quote, chosen by date
   if(!all.length)return null;const i=dayNum(today())%all.length;return all[i]}
 async function renderHome(){
   const v=view();v.replaceChildren(el('div',{class:'empty'},'…'));
-  await loadQ().catch(()=>{});
+  await Promise.all([loadQ().catch(()=>{}),loadTopics()]);
   const t=today();const kids=[];
   kids.push(el('div',{class:'row'},el('h1',null,'يومك مع القرآن'),el('span',{class:'spacer'}),el('span',{class:'muted small'},hijri())));
   const vd=verseOfDay();
@@ -749,8 +813,8 @@ async function renderHome(){
   else if(w.left===0)sheet.append(el('div',{class:'task done'},el('div',{class:'k'},'ورد التلاوة'),el('div',{class:'what'},el('b',null,'أتممت ورد اليوم'),el('span',{class:'muted small'},'تبدأ غدًا من '+pageLabel(S.wird.pos||1))),el('div',{class:'acts'},el('span',{class:'tick','aria-label':'تمّ'},icon('check')))));
   else{const op=Q?Q.s[Q.p[w.from-1][0]-1][1][Q.p[w.from-1][1]-1].split(' ').slice(0,6).join(' '):'';
     sheet.append(el('div',{class:'task'},el('div',{class:'k'},'ورد التلاوة · الجزء '+ar(juzOfPage(w.from))),
-      el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+ar(w.to-w.from+1)+' صفحة)'),op?el('div',{class:'opening'},op+' …'):null),
-      el('div',{class:'acts'},el('button',{class:'btn primary',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.to-w.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');render()}},'قرأته'),el('a',{class:'btn quiet',href:'#wird'},'قرأت غير هذا'))))}
+      el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+ar(w.to-w.from+1)+' صفحة)'),op?el('div',{class:'opening'},op+' …'):null,topicLine({from:w.from,to:w.to})),
+      el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-read'},'اقرأ وردك'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.to-w.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');render()}},'قرأته'),el('a',{class:'btn quiet',href:'#wird'},'قرأت غير هذا'))))}
   // hifz
   const H=S.hifz;
   if(!H.size)sheet.append(el('div',{class:'task'},el('div',{class:'k'},'الحفظ والمراجعة'),el('div',{class:'what'},el('b',null,'لا خطة حفظ بعد'),el('span',{class:'muted small'},'مقدار جديد كل يوم، ومراجعة لما حفظت في مواعيد متباعدة.')),el('div',{class:'acts'},el('a',{class:'btn',href:'#hifz'},'ابدأ'))));
@@ -773,11 +837,12 @@ async function renderHome(){
   kids.push(el('div',{class:'row',style:'margin-top:16px'},el('a',{class:'btn quiet',href:'#saved'},'فوائدي'),el('a',{class:'btn quiet',href:'#log'},'رحلتك'),el('a',{class:'btn quiet',href:'#me'},'حسابي والتثبيت'),el('a',{class:'btn quiet',href:'#about'},'عن المصادر')));
   kids.push(el('div',{id:'acctHome',class:'muted small',style:'margin-top:4px'},acctLine()));
   v.replaceChildren(...kids)}
-function shelf(){return el('div',{class:'shelf'},ORDER.map(k=>{const b=bookOf(k);if(!b)return null;const n=b.readings.length,r=b.readings.filter(x=>isRead(x.id)).length;
+function shelf(keys){return el('div',{class:'shelf'},(keys||ORDER).map(k=>{const b=bookOf(k);if(!b)return null;const n=b.readings.length,r=b.readings.filter(x=>isRead(x.id)).length;
   return el('a',{class:'book',href:'#b-'+k},el('span',{class:'t'},b.title),el('span',{class:'a'},b.author+' (ت '+ar(b.died)+'هـ)'),el('span',{class:'p num'},r?ar(r)+' من '+ar(n):ar(n)+' قراءة'),el('span',{class:'meter'},el('i',{style:'width:'+(100*r/n)+'%'})))}))}
 
 /* ============ library + book ============ */
-function renderLibrary(){view().replaceChildren(el('h1',null,'الكتب'),el('p',{class:'muted'},'ثلاثة كتب لأئمة كتبوها ليُعظَّم القرآن ويُعمل به. النص كما في المكتبة الشاملة، مقسّم على أبواب مؤلفيه.'),shelf(),
+function renderLibrary(){const tk=topicShelf();view().replaceChildren(el('h1',null,'الكتب'),el('p',{class:'muted'},'ثلاثة كتب لأئمة كتبوها ليُعظَّم القرآن ويُعمل به. النص كما في المكتبة الشاملة، مقسّم على أبواب مؤلفيه.'),shelf(),
+  tk.length?el('h2',{style:'margin-top:26px'},'كتب الموضوعات'):null,tk.length?el('p',{class:'muted small',style:'margin:2px 0 0'},'أبواب من كتب العلماء في الرزق والصبر والتوبة والأسرة، تُقترح عليك منها قراءة مع موضوعك في الورد.'):null,tk.length?shelf(tk):null,
   el('div',{class:'row',style:'margin-top:16px'},el('a',{class:'btn quiet',href:'#saved'},'فوائدي'),el('a',{class:'btn quiet',href:'#about'},'عن المصادر')))}
 function renderBook(k){const b=bookOf(k);if(!b)return renderLibrary();
   const groups=[];for(const x of b.readings){const top=x.path[0]||x.t;let g=groups[groups.length-1];if(!g||g.t!==top){g={t:top,items:[]};groups.push(g)}g.items.push(x)}
@@ -925,6 +990,7 @@ async function renderReading(id,again){
   art.append(el('h1',null,braces(x.t).replace(/^\[فصل\]\s*/,'فصل: ')));
   const marks=[];if(isRead(id))marks.push(el('span',{class:'tick'},icon('check','sm'),'قرأتها'));if(S.reading.s[id])marks.push(el('span',{class:'r'},icon('star','sm on'),'مهم'));if(S.reading.l[id])marks.push(el('span',{class:'r'},icon('again','sm'),'للإعادة'));
   art.append(el('div',{class:'part'},(x.part?'الجزء '+ar(x.part[0])+' من '+ar(x.part[1])+' · ':'')+'ص '+ar(x.pp[0])+(x.pp[1]!==x.pp[0]?'–'+ar(x.pp[1]):'')+' من المطبوع · نحو '+ar(mins(x.w))+' دقائق',marks.length?' · ':'',...marks.flatMap((m,i)=>i?[' ',m]:[m])));
+  if(x.fab||b.rnote)art.append(el('div',{class:'note',style:'font-family:var(--f-ui);font-size:.82rem;margin:8px 0 4px'},x.fab?el('b',{style:'color:var(--gold)'},'في هذه القراءة رواية حكم المحقق بأنها موضوعة (مكذوبة)؛ انظر حاشيته قبل أن تنقلها. '):null,b.rnote||''));
   if(S.reading.f[id])art.append(el('div',{class:'mytake'},el('b',null,'فائدتك: '),S.reading.f[id]));
   let lastPg=null;
   body.body.forEach((p,i)=>{const plain=paraText(p).trim();
@@ -1006,11 +1072,11 @@ function prefsSheet(id){const P=S.prefs;
     segm('حجم الخط',[[1,'صغير'],[2,'متوسط'],[3,'كبير']],P.size||2,v=>{P.size=v;touch('prefs')}),
     segm('تباعد الأسطر',[['s','ضيّق'],['m','متوسط'],['l','واسع']],P.lh||'m',v=>{P.lh=v;touch('prefs')}),
     segm('عرض العمود',[['n','ضيّق'],['m','متوسط'],['w','عريض']],P.mw||'m',v=>{P.mw=v;touch('prefs')}),
-    segm('الأسانيد',[[1,'مختصرة'],[0,'كاملة']],P.isnad?1:0,v=>{P.isnad=v;touch('prefs');if(id)redraw(id)}),
+    id===false?null:segm('الأسانيد',[[1,'مختصرة'],[0,'كاملة']],P.isnad?1:0,v=>{P.isnad=v;touch('prefs');if(id)redraw(id)}),
     'wakeLock' in navigator?segm('إبقاء الشاشة مضاءة أثناء القراءة',[['0','لا'],['1','نعم']],ls.get('aq-wake')||'0',v=>{ls.set('aq-wake',v);wakeCheck()}):null)}
 // one lock at a time: while a request is in flight no other is made; one that arrives after it stopped being wanted is let go
 let wakeL=null,wakeT=null,wakeP=null;
-const wakeWanted=()=>ls.get('aq-wake')==='1'&&route.startsWith('r-')&&document.visibilityState==='visible';
+const wakeWanted=()=>ls.get('aq-wake')==='1'&&readingRoute()&&document.visibilityState==='visible';
 function wakeDrop(){const l=wakeL;wakeL=null;clearTimeout(wakeT);if(l)l.release().catch(()=>{})}
 function wakeArm(){clearTimeout(wakeT);wakeT=setTimeout(wakeDrop,180000)}// three idle minutes let the screen sleep
 function wakeCheck(){if(!navigator.wakeLock)return;const want=wakeWanted();
@@ -1018,7 +1084,7 @@ function wakeCheck(){if(!navigator.wakeLock)return;const want=wakeWanted();
   if(wakeL){wakeArm();return}
   if(wakeP)return;
   wakeP=navigator.wakeLock.request('screen').then(l=>{l.addEventListener('release',()=>{if(wakeL===l)wakeL=null});if(wakeWanted()){wakeL=l;wakeArm()}else l.release().catch(()=>{})},()=>{}).finally(()=>{wakeP=null})}
-function wakePoke(){if(wakeL)wakeArm();else if(ls.get('aq-wake')==='1'&&route.startsWith('r-'))wakeCheck()}
+function wakePoke(){if(wakeL)wakeArm();else if(ls.get('aq-wake')==='1'&&readingRoute())wakeCheck()}
 document.addEventListener('visibilitychange',wakeCheck);
 addEventListener('touchstart',wakePoke,{passive:true});
 
@@ -1229,7 +1295,7 @@ function renderSaved(){const R=fixReading();const tab=ls.get('aq-saved-tab')||'h
     el('div',{class:'chips',role:'tablist'},TABS.map(([k,t])=>el('button',{class:'chip',type:'button',role:'tab','aria-pressed':String(tab===k),onclick:()=>{ls.set('aq-saved-tab',k);renderSaved()}},t+' ('+ar(lists[k].length)+')'))),
     lists[tab].length?el('div',null,lists[tab].map(item)):el('div',{class:'empty'},{hl:'حدّد جملة في أي قراءة واختر «ظلّل»، فتظهر هنا وتعود إليك في المراجعة.',take:'اكتب فائدتك أو ملاحظاتك تحت أي قراءة، فتُجمع هنا.',star:'علّم القراءة بالنجمة في الشريط السفلي لتجدها هنا.',again:'علامة «أعيد قراءتها» في الشريط السفلي تضع القراءة هنا لتعود إليها.'}[tab]))}
 function notesDocText(){const R=fixReading();const out=['فوائدي من «أهل القرآن» — '+fmtDate(today()),''];
-  for(const k of ORDER){const b=bookOf(k);const rs=b.readings.filter(x=>hlOf(x.id).length||R.f[x.id]||R.n[x.id]);if(!rs.length)continue;out.push('## '+b.title+' — '+b.author,'');
+  for(const k of allKeys()){const b=bookOf(k);const rs=b.readings.filter(x=>hlOf(x.id).length||R.f[x.id]||R.n[x.id]);if(!rs.length)continue;out.push('## '+b.title+' — '+b.author,'');
     for(const x of rs){out.push('### '+readTitle(x)+' (ص '+ar(x.pp[0])+')');if(R.f[x.id])out.push('الفائدة: '+R.f[x.id]);for(const h of hlGroups(x.id))out.push('> '+h.text);if(R.n[x.id])out.push('ملاحظة: '+R.n[x.id]);out.push('')}}
   return out.join('\n')}
 function renderNotesDoc(){const t=notesDocText();const empty=t.split('\n').length<4;
@@ -1269,7 +1335,7 @@ function renderLog(){const R=fixReading();const t=dayNum(today());const wk=t-6,m
   const byDay={};for(const d of done.filter(d=>d[2]>=mo))(byDay[d[2]]=byDay[d[2]]||[]).push(d[0]);
   view().replaceChildren(el('h1',null,'رحلتك'),el('p',{class:'muted'},'«أحبُّ الأعمال إلى الله أدومها وإن قلّ» (متفق عليه).'),
     el('h2',{style:'margin-top:14px'},'القراءة'),el('div',{class:'facts'},fact(ar(inR(wk).length),'قراءة هذا الأسبوع'),fact(ar(inR(mo).length),'في آخر ٣٠ يومًا'),fact('نحو '+ar(mins(words(inR(mo))))+' د','وقت القراءة في الشهر'),fact(ar(done.length),'منذ البداية')),
-    el('div',{class:'shelf',style:'margin-top:10px'},ORDER.map(k=>{const b=bookOf(k);const n=b.readings.length,r=b.readings.filter(x=>isRead(x.id)).length;return el('div',{class:'book'},el('span',{class:'t'},b.title),el('span',{class:'p num'},ar(r)+' من '+ar(n)),el('span',{class:'meter'},el('i',{style:'width:'+(100*r/n)+'%'})))})),
+    el('div',{class:'shelf',style:'margin-top:10px'},allKeys().map(k=>{const b=bookOf(k);const n=b.readings.length,r=b.readings.filter(x=>isRead(x.id)).length;return el('div',{class:'book'},el('span',{class:'t'},b.title),el('span',{class:'p num'},ar(r)+' من '+ar(n)),el('span',{class:'meter'},el('i',{style:'width:'+(100*r/n)+'%'})))})),
     el('h2',{style:'margin-top:18px'},'الورد'),el('div',{class:'facts'},fact(ar(pagesIn(wk)),'صفحة هذا الأسبوع'),fact(ar(pagesIn(mo)),'في آخر ٣٠ يومًا'),fact(ar(S.wird.khatmas||0),'ختمة')),
     el('h2',{style:'margin-top:18px'},'الحفظ'),el('div',{class:'facts'},fact(ar(H.length),'مقطعًا محفوظًا'),fact(ar(H.filter(p=>p.since&&dayNum(p.since)>=mo).length),'جديد في الشهر'),fact(ar(H.filter(p=>p.last&&dayNum(p.last)>=wk).length),'روجع هذا الأسبوع')),
     el('h2',{style:'margin-top:18px'},'ما قرأته في آخر ٣٠ يومًا'),
@@ -1288,7 +1354,7 @@ async function renderFind(){const q=el('input',{id:'q',type:'search',placeholder
   const out=el('div',{'aria-live':'polite'});
   const go=async()=>{const term=q.value.trim();if(term.length<2){out.replaceChildren();return}out.replaceChildren(el('div',{class:'empty'},'جارٍ البحث…'));
     const nt=norm(term.replace(/[{}﴿﴾]/g,'')).replace(/\s+/g,' ');const res=[];
-    for(const k of ORDER){const m=await loadBody(k);for(const id in m){const r=m[id];for(let i=0;i<r.body.length;i++){const txt=pretty(r.body[i].r.filter(x=>x[0]!=='f').map(x=>x[1]).join(''));const n=norm(txt.replace(/[﴿﴾]/g,''));const at=n.indexOf(nt);if(at<0)continue;
+    for(const k of allKeys()){const m=await loadBody(k);for(const id in m){const r=m[id];for(let i=0;i<r.body.length;i++){const txt=pretty(r.body[i].r.filter(x=>x[0]!=='f').map(x=>x[1]).join(''));const n=norm(txt.replace(/[﴿﴾]/g,''));const at=n.indexOf(nt);if(at<0)continue;
       res.push([RIDX[id],txt,at]);break}}}
     out.replaceChildren(el('div',{class:'muted small'},res.length?ar(res.length)+' قراءة':'لا نتائج'),...res.slice(0,80).map(([m,txt])=>{
       const nn=norm(txt.replace(/[﴿﴾]/g,''));let a=Math.max(0,nn.indexOf(nt)-60);// approximate: map on the original text by ratio
@@ -1299,7 +1365,7 @@ async function renderFind(){const q=el('input',{id:'q',type:'search',placeholder
   q.focus()}
 
 /* ============ wird page ============ */
-async function renderWird(){await loadQ().catch(()=>{});const W=S.wird;const v=view();
+async function renderWird(){await Promise.all([loadQ().catch(()=>{}),loadTopics()]);const W=S.wird;const v=view();
   const kids=[el('h1',null,'ورد التلاوة')];
   const planChips=el('div',{class:'chips'},WPLANS.map(([d,t,sub])=>el('button',{class:'chip',type:'button','aria-pressed':W.days===d?'true':'false',title:sub,onclick:()=>{W.days=d;W.per=Math.ceil(604/d);if(!W.pos)W.pos=1;if(!W.start)W.start=today();touch('wird');renderWird()}},t)));
   if(!wPer()){kids.push(el('p',{class:'muted'},'اختر مدة الختمة. يُحسب وردك اليومي بصفحات مصحف المدينة (٦٠٤ صفحات)، وتبدأ كل يوم من حيث وقفت. إن فاتك يوم فلا دَين عليك؛ تكمل من موضعك.'),planChips);v.replaceChildren(...kids);return}
@@ -1309,7 +1375,9 @@ async function renderWird(){await loadQ().catch(()=>{});const W=S.wird;const v=v
     el('div',{class:'big'},w.left===0?pageLabel(W.pos||1):'ص '+ar(w.from)+' – '+ar(w.to)),
     w.left?el('div',{class:'muted'},pageLabel(w.from)+' · الجزء '+ar(juzOfPage(w.from))):null,
     w.left&&Q?el('div',{class:'opening'},Q.s[Q.p[w.from-1][0]-1][1][Q.p[w.from-1][1]-1].split(' ').slice(0,8).join(' ')+' …'):null,
-    el('div',{class:'row'},w.left?el('button',{class:'btn primary',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.to-w.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');renderWird()}},'قرأت ورد اليوم'):null,
+    w.left?topicLine({from:w.from,to:w.to}):null,
+    el('div',{class:'row'},el('a',{class:'btn'+(w.left?' primary':''),href:'#wird-read'},w.left?'اقرأ وردك':'اقرأ ما قرأته اليوم'),w.left?el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.to-w.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');renderWird()}},'قرأت ورد اليوم'):null),
+    el('div',{class:'row'},
       el('form',{class:'row',onsubmit:e=>{e.preventDefault();const n=parseInt(String($('#wp').value).replace(/[٠-٩]/g,d=>AD.indexOf(d)),10);if(n>=1&&n<=604){const k=wirdSetPos(n+1);toast(k==='khatma'?'ختمت القرآن، تقبّل الله منك':k==='read'?'تقبّل الله منك. تبدأ بعدها من صفحة '+ar(n===604?1:n+1):'نقلنا موضعك إلى صفحة '+ar(n===604?1:n+1));renderWird()}}},
         el('label',{for:'wp',class:'muted small'},'وقفت عند نهاية صفحة'),el('input',{id:'wp',inputmode:'numeric',style:'width:5.5em;min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:var(--surface)',placeholder:ar(Math.min(604,(W.pos||1)+w.per-1))}),el('button',{class:'btn',type:'submit'},'حفظ')))));
   const facts=el('div',{class:'facts',style:'margin-top:18px'},
@@ -1318,6 +1386,7 @@ async function renderWird(){await loadQ().catch(()=>{});const W=S.wird;const v=v
     el('div',null,el('b',null,fmtDate(end)),el('span',null,'تختم بإذن الله نحو')),
     W.khatmas?el('div',null,el('b',null,ar(W.khatmas)),el('span',null,W.khatmas===1?'ختمة أتممتها':'ختمات أتممتها')):null);
   kids.push(facts);
+  if(TOP)kids.push(el('section',{class:'stack',style:'margin-top:26px'},el('h2',null,'موضوع تتدبّره في وردك'),topicPicker(()=>renderWird())));
   // last 7 days, quiet
   const t=dayNum(today());const days=[];let mx=w.per;for(let i=6;i>=0;i--){const d=dayStr(t-i);const n=(W.log&&W.log[d])||0;mx=Math.max(mx,n);days.push([d,n])}
   kids.push(el('div',{style:'margin-top:22px'},el('h3',null,'آخر سبعة أيام'),el('div',{class:'wk','aria-label':'صفحات كل يوم'},days.map(([d,n])=>el('div',{title:ar(n)+' صفحة'},el('i',{class:n?'':'z',style:'height:'+(n?Math.max(6,48*n/mx):2)+'px'}),new Intl.DateTimeFormat('ar',{weekday:'narrow'}).format(new Date(d+'T12:00:00')))))));
@@ -1325,6 +1394,145 @@ async function renderWird(){await loadQ().catch(()=>{});const W=S.wird;const v=v
     el('div',{class:'row'},el('button',{class:'btn',onclick:()=>{W.pos=1;touch('wird');renderWird()}},'ابدأ ختمة جديدة من الفاتحة'),el('button',{class:'btn quiet',onclick:()=>{S.wird={};touch('wird');renderWird()}},'إلغاء الخطة')))));
   kids.push(el('p',{class:'muted small',style:'margin-top:18px'},'من آداب التلاوة في التبيان: ',el('a',{href:'#find',onclick:()=>{}},'ابحث عن «الترتيل» أو «التدبر»'),'.'));
   v.replaceChildren(...kids)}
+
+/* ============ wird reader + topics ============
+   The day's wird as mushaf pages. A topic the reader is living through (S.prefs.topic) marks its ayat in the text;
+   tapping one opens what the scholars said on it, side by side: السعدي and ابن كثير verbatim, and a suggested reflection clearly set apart.
+   data/topics.json {topics:[{id,name,desc}], ayat:{id:[["s:a","reflection"],…]}} and data/tafsir/<juz>.json {"s:a":{sa,ik}} load lazily;
+   a value "@s:a" points to the ayah whose text covers this one. Without topics.json the reader is just the mushaf. */
+let TOP=null,TOPP=null;const TAF={};
+async function loadTopics(){if(TOP)return TOP;if(TOPP)return TOPP;
+  TOPP=(async()=>{try{const r=await fetch('data/topics.json');if(!r.ok)return null;const t=await r.json();if(!t||!Array.isArray(t.topics)||!t.topics.length)return null;
+    t.by={};for(const x of t.topics)t.by[x.id]=x;const ay={};
+    for(const x of t.topics)ay[x.id]=((t.ayat||{})[x.id]||[]).map(([k,n])=>{const [s,a]=String(k).split(':').map(Number);return {k:s+':'+a,s,a,n:(n||'').trim()}}).filter(x=>x.s>=1&&x.s<=114&&x.a>=1).sort((x,y)=>x.s-y.s||x.a-y.a);
+    t.ayat=ay;TOP=t;return t}catch(e){return null}finally{TOPP=null}})();
+  return TOPP}
+const curTopic=()=>TOP&&TOP.by[S.prefs.topic]||null;
+const cmpA=(s1,a1,s2,a2)=>s1-s2||a1-a2;
+const pageEnd=p=>p<604?Q.p[p]:[115,1];// first ayah after page p
+function pageOfAyah(s,a){let lo=1,hi=604;while(lo<hi){const m=(lo+hi+1)>>1;const [ps,pa]=Q.p[m-1];if(cmpA(ps,pa,s,a)<=0)lo=m;else hi=m-1}return lo}
+function juzOfAyah(s,a){let j=1;for(let i=0;i<30;i++){const [js,ja]=Q.j[i];if(cmpA(js,ja,s,a)<=0)j=i+1}return j}
+const inPages=(x,from,to)=>cmpA(x.s,x.a,...Q.p[from-1])>=0&&cmpA(x.s,x.a,...pageEnd(to))<0;
+// the pages the reader shows: what is left of today's wird, or what was read today once it is done
+function wirdRange(){const w=wirdToday();if(!w)return null;if(w.left>0)return {from:w.from,to:w.to,done:false};
+  let to=(S.wird.pos||1)-1;if(to<1)to=604;return {from:Math.max(1,to-Math.max(1,w.doneToday)+1),to,done:true}}
+function topicAyat(T,r){return T?(TOP.ayat[T.id]||[]).filter(x=>inPages(x,r.from,r.to)):[]}
+function upcomingAyat(T,r,n){const all=TOP.ayat[T.id]||[];const end=pageEnd(r.to);const after=all.filter(x=>cmpA(x.s,x.a,...end)>=0);return after.concat(all.filter(x=>!after.includes(x)&&!inPages(x,r.from,r.to))).slice(0,n)}
+const ayatN=n=>n===1?'آية واحدة':n===2?'آيتان':n<=10?ar(n)+' آيات':ar(n)+' آية';
+const ayRef=x=>Q.s[x.s-1][0]+' '+ar(x.a);
+// one line under the day's wird (home, wird page): the topic and how much of it today holds
+function topicLine(r){const T=curTopic();if(!T||!Q)return null;const n=topicAyat(T,r).length;
+  return el('span',{class:'tline'},'موضوعك: '+T.name+' · '+(n?ayatN(n)+' في ورد اليوم':'لا آيات عنه في ورد اليوم'))}
+
+/* ---- tafsir ---- */
+function loadTaf(j){return TAF[j]||(TAF[j]=fetch('data/tafsir/'+j+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete TAF[j];return null}))}
+// {t, from:"s:a" when the text is shared with earlier ayat} · {err} when the file could not load · null when the source says nothing here
+async function tafField(k,f,depth){depth=depth||0;if(depth>4)return null;const [s,a]=k.split(':').map(Number);const d=await loadTaf(juzOfAyah(s,a));if(!d)return {err:1};
+  let v=d[k];if(v==null)return null;
+  const via=async to=>{const r=await tafField(to,f,depth+1);return r&&r.t?Object.assign({},r,{from:r.from||to}):r};
+  if(typeof v==='string')return v[0]==='@'?via(v.slice(1).trim()):null;
+  v=v[f];if(typeof v!=='string'||!v.trim())return null;if(v[0]==='@')return via(v.slice(1).trim());return {t:v}}
+// the text as paragraphs, the Qur'an it quotes {…} set as ﴿…﴾
+function tafParas(t){return t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=el('p');
+  for(const part of line.split(/(\{[^{}]*\})/)){if(!part)continue;if(part[0]==='{'&&part.endsWith('}'))p.append(el('span',{class:'qv'},part.slice(1,-1).trim()));else p.append(part)}return p})}
+const TT={sa:'السعدي',ik:'ابن كثير',ta:'تأمّل'};
+const TSRC={sa:'تيسير الكريم الرحمن — عبد الرحمن السعدي',ik:'تفسير القرآن العظيم — ابن كثير'};
+const tabsOn=()=>{const off=S.prefs.tafOff||[];return ['sa','ik','ta'].filter(t=>!off.includes(t))};
+let tafTok=0;
+function ayahSheet(x,list){const ay=Q.s[x.s-1][1][x.a-1].replace(/^۞\s*/,'');const T=curTopic();
+  const on=tabsOn().filter(t=>t!=='ta'||x.n);let cur=ls.get('aq-ttab');if(!on.includes(cur))cur=on[0];
+  const body=el('div',{class:'tafs',role:on.length>1?'tabpanel':null});
+  const tabs=on.length>1?el('div',{class:'seg tsw',role:'tablist','aria-label':'المصدر'},on.map(t=>el('button',{type:'button',role:'tab','data-t':t,onclick:()=>{cur=t;ls.set('aq-ttab',t);paint()}},TT[t]))):null;
+  const paint=async()=>{if(tabs)for(const b of tabs.children){const o=b.dataset.t===cur;b.setAttribute('aria-pressed',String(o));b.setAttribute('aria-selected',String(o))}
+    const tok=++tafTok;const sx=$('.sheetx');if(sx)sx.scrollTop=0;
+    if(!cur){body.replaceChildren(el('p',{class:'muted'},'أخفيت مصادر التفسير كلها. ',el('button',{class:'linkish',type:'button',onclick:()=>topicSheet()},'اختر ما يظهر')));return}
+    if(cur==='ta'){body.replaceChildren(el('div',{class:'aib'},'تأمّل مقترح — ليس من كلام المفسّرين'),...tafParas(x.n));return}
+    body.replaceChildren(el('div',{class:'srcl'},TSRC[cur]),el('p',{class:'muted'},'…'));
+    const r=await tafField(x.k,cur);if(tok!==tafTok)return;
+    if(!r||r.err){body.replaceChildren(el('div',{class:'srcl'},TSRC[cur]),el('p',{class:'muted'},r&&r.err?'تعذّر تحميل التفسير الآن. تحقّق من الاتصال، ثم افتح الآية مرة أخرى.':'لا كلام لهذا التفسير عند هذه الآية بعينها.'));return}
+    let grp=null;if(r.from&&r.from!==x.k){const [fs,fa]=r.from.split(':').map(Number);grp=el('div',{class:'grpn'},'فسّرها مع ما قبلها، بدءًا من '+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
+    body.replaceChildren(...[el('div',{class:'srcl'},TSRC[cur]),grp,...tafParas(r.t)].filter(Boolean))};
+  const i=list?list.findIndex(y=>y.k===x.k):-1;
+  const step=(d,label)=>{const y=i>=0&&list[i+d];return el('button',{class:'btn quiet',type:'button',disabled:!y,onclick:()=>{const m=document.querySelector('.ay[data-k="'+y.k+'"]');if(m){m.scrollIntoView({block:'center'});flash(m)}ayahSheet(y,list)}},label)};
+  const s=sheet((T?T.name+' · ':'')+ayRef(x),
+    el('div',{class:'aytext'},ay,' ',el('span',{class:'an'},'﴿'+ar(x.a)+'﴾')),tabs,body,
+    list&&list.length>1?el('div',{class:'row',style:'justify-content:space-between'},step(-1,'→ الآية السابقة'),el('span',{class:'muted small'},ar(i+1)+' من '+ar(list.length)),step(1,'الآية التالية ←')):null);
+  s.classList.add('tsheet');paint();return s}
+function flash(m){m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}
+
+/* ---- the topic: picker, sources shown at an ayah, the scholars' readings ---- */
+function topicReadings(id){const out=[];if(!BOOKS)return out;for(const b of BOOKS)for(const x of b.readings){const t=x.topic;if(t===id||(Array.isArray(t)&&t.includes(id)))out.push(x)}return out}
+function scholarsBox(T){const rs=topicReadings(T.id);if(!rs.length)return null;const x=rs[dayNum(today())%rs.length];const b=RIDX[x.id].b;
+  return el('section',{class:'schol'},el('h2',null,'من كتب العلماء في '+T.name),
+    el('a',{class:'scard',href:'#r-'+x.id},el('span',{class:'k'},rs.length>1?'قراءة اليوم في الموضوع':'قراءة في الموضوع'),el('b',null,readTitle(x)),el('span',{class:'muted small'},b.title+' · '+SHORT[b.key]+' · نحو '+ar(mins(x.w))+' دقائق'+(isRead(x.id)?' · قرأتها':''))),
+    rs.length>1?el('details',{class:'more'},el('summary',null,'كل قراءات الموضوع ('+ar(rs.length)+')'),el('ul',{class:'rlist'},rs.map(y=>el('li',null,el('a',{href:'#r-'+y.id,class:isRead(y.id)?'read':''},el('span',{class:'n'},isRead(y.id)?icon('check','sm'):'·'),el('span',{class:'tt'},readTitle(y)),el('span',{class:'m'},SHORT[RIDX[y.id].b.key])))))):null)}
+function topicPicker(changed){const P=S.prefs;const box=el('div',{class:'stack'});
+  const draw=()=>{const T=curTopic();const off=P.tafOff||[];
+    box.replaceChildren(el('p',{class:'muted small',style:'margin:0'},'اختر ما تعيشه الآن، فتُعلَّم آياته في وردك كل يوم، وتقرأ عندها كلام المفسّرين وتتأمّل حالك.'),
+      el('div',{class:'chips',role:'group','aria-label':'الموضوع'},[['',' بلا موضوع'],...TOP.topics.map(t=>[t.id,t.name])].map(([id,nm])=>el('button',{class:'chip',type:'button','aria-pressed':String((P.topic||'')===id&&(!id||!!T)),onclick:()=>{if(id)P.topic=id;else delete P.topic;touch('prefs');draw();if(changed)changed()}},nm.trim()))),
+      T&&T.desc?el('div',{class:'note'},T.desc):null,
+      T?el('div',{class:'field'},el('span',{class:'small muted'},'يظهر عند الآية'),el('div',{class:'chips',role:'group','aria-label':'يظهر عند الآية'},['sa','ik','ta'].map(t=>el('button',{class:'chip',type:'button','aria-pressed':String(!off.includes(t)),onclick:()=>{const o=new Set(P.tafOff||[]);if(o.has(t))o.delete(t);else o.add(t);P.tafOff=[...o];if(!P.tafOff.length)delete P.tafOff;touch('prefs');draw();if(changed)changed()}},off.includes(t)?null:icon('check','sm'),TT[t]))),
+        el('span',{class:'small muted'},'السعدي وابن كثير بنصّهما. «تأمّل» خاطرة مقترحة تعين على ربط الآية بحالك، وليست من كلام المفسّرين.')):null)};
+  draw();return box}
+function topicSheet(){const s=sheet('موضوعك في الورد',topicPicker(()=>{if(route==='wird-read')wirdQuietRefresh(true);const T=curTopic();const old=s.querySelector('.schol');const nb=T&&scholarsBox(T);if(old)old.remove();if(nb)s.firstChild.append(nb)}));
+  const T=curTopic();const nb=T&&scholarsBox(T);if(nb)s.firstChild.append(nb);return s}
+
+/* ---- the reader ---- */
+const BASMALA='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+function hizbAt(s,a){let i=-1;for(let k=0;k<Q.h.length;k++){const [hs,ha]=Q.h[k];if(cmpA(hs,ha,s,a)<=0)i=k;else break}return i}// quarter index
+const hizbName=i=>'الحزب '+ar(Math.floor(i/4)+1)+(i%4?' · '+['','ربعه','نصفه','ثلاثة أرباعه'][i%4]:'');
+function mushafPage(p,tagged,open){const [s0,a0]=Q.p[p-1];const end=pageEnd(p);const box=el('section',{class:'mp','aria-label':'صفحة '+ar(p),'data-p':p});
+  const qs=new Set(Q.h.map(([hs,ha])=>hs+':'+ha));let para=null;
+  for(let s=s0,a=a0;cmpA(s,a,...end)<0;){const n=Q.s[s-1][1].length;
+    if(a===1){box.append(el('div',{class:'sura'},el('span',null,'سورة '+Q.s[s-1][0])));if(s!==1&&s!==9)box.append(el('div',{class:'basm'},BASMALA));para=null}
+    if(!para){para=el('p',{class:'tx'});box.append(para)}
+    const k=s+':'+a;let txt=Q.s[s-1][1][a-1];const quarter=qs.has(k)||txt.startsWith('۞');txt=txt.replace(/^۞\s*/,'');
+    const tg=tagged.get(k);
+    const sp=el('span',{class:'ay'+(tg?' tg':''),'data-k':k},quarter&&k!=='1:1'&&k!=='2:1'?el('span',{class:'rub',title:hizbName(hizbAt(s,a))},'۞ '):null,txt,' ',el('span',{class:'an'},'﴿'+ar(a)+'﴾'));
+    if(tg){sp.setAttribute('role','button');sp.setAttribute('tabindex','0');sp.setAttribute('aria-label','تفسير '+ayRef(tg)+' وتأمّلها');
+      sp.addEventListener('click',()=>open(tg));sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(tg)}})}
+    para.append(sp,' ');
+    if(a<n)a++;else{s++;a=1}}
+  const hz=hizbAt(s0,a0);
+  box.append(el('div',{class:'pf'},el('span',null,'الجزء '+ar(juzOfPage(p))),el('i'),el('b',{class:'num'},ar(p)),el('i'),el('span',null,hizbName(hz-hz%4))));
+  return box}
+let wrKeep=null;
+function wirdQuietRefresh(keep){if($('.sheetx')&&!keep)return;wrKeep=window.scrollY;renderWirdRead()}
+async function renderWirdRead(){const v=view();const tok=readTok;if(wrKeep==null)v.replaceChildren(el('div',{class:'empty'},'جارٍ تحميل نص المصحف…'));
+  try{await loadQ()}catch(e){v.replaceChildren(el('div',{class:'empty'},'تعذّر تحميل نص المصحف.'));return}
+  await loadTopics();if(tok!==readTok)return;
+  const r=wirdRange();
+  if(!r){wrKeep=null;v.replaceChildren(el('div',{class:'empty'},'لم تضع خطة لوردك بعد.',el('div',{style:'margin-top:12px'},el('a',{class:'btn primary',href:'#wird'},'ضع خطة'))));return}
+  const T=curTopic();const list=topicAyat(T,r);const tagged=new Map(list.map(x=>[x.k,x]));const open=x=>ayahSheet(x,list);
+  const [fs,fa]=Q.p[r.from-1];const le=pageEnd(r.to);const ls_=le[0]>114?[114,6]:(le[1]>1?[le[0],le[1]-1]:[le[0]-1,Q.s[le[0]-2][1].length]);
+  const head=el('header',{class:'wr-head'},
+    el('div',{class:'k'},(r.done?'ورد اليوم · أتممته':'ورد اليوم')+' · الجزء '+ar(juzOfPage(r.from))),
+    el('h1',null,r.from===r.to?'صفحة '+ar(r.from):'من صفحة '+ar(r.from)+' إلى '+ar(r.to)),
+    el('div',{class:'muted small'},Q.s[fs-1][0]+' '+ar(fa)+' – '+Q.s[ls_[0]-1][0]+' '+ar(ls_[1])+' · '+(r.to-r.from+1===1?'صفحة واحدة':ar(r.to-r.from+1)+' صفحات')),
+    TOP?el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},T?['موضوعك: ',el('b',null,T.name)]:'اختر موضوعًا تتدبّره في وردك',icon('back','sm flip')):null);
+  const kids=[head];
+  if(T){const card=el('div',{class:'tcard'});
+    if(list.length){card.append(el('div',{class:'lead'},'في وردك اليوم عن '+T.name+': '+ayatN(list.length)),el('div',{class:'muted small'},'معلّمة في النص. المس الآية لتقرأ تفسيرها وتتأمّلها.'),
+      el('div',{class:'chips'},list.map(x=>el('button',{class:'chip',type:'button',onclick:()=>{const m=document.querySelector('.ay[data-k="'+x.k+'"]');if(m){jumpTo(m);flash(m)}}},ayRef(x)))))}
+    else{const up=upcomingAyat(T,r,3);card.append(el('div',{class:'lead'},'لا آيات في ورد اليوم عن '+T.name),el('div',{class:'muted small'},up.length?'اقرأ وردك بقلب حاضر. وهذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت:':'اقرأ وردك بقلب حاضر.'),
+      up.length?el('div',{class:'chips'},up.map(x=>el('button',{class:'chip',type:'button',onclick:()=>ayahSheet(x,up)},ayRef(x),el('span',{class:'muted small'},' · ص '+ar(pageOfAyah(x.s,x.a)))))):null)}
+    kids.push(card)}
+  const pages=el('div',{class:'mushaf'});for(let p=r.from;p<=r.to;p++)pages.append(mushafPage(p,tagged,open));kids.push(pages);
+  kids.push(el('div',{class:'wr-end'},r.done?el('div',{class:'tick'},icon('check','sm'),'أتممت ورد اليوم، تقبّل الله منك'):el('button',{class:'btn primary',type:'button',onclick:()=>wirdDone(r)},icon('check'),'تمّت · قرأت ورد اليوم'),
+    el('div',{class:'muted small'},r.done?'تبدأ غدًا من '+pageLabel(S.wird.pos||1):'وقفت قبل آخره؟ ',r.done?null:el('a',{href:'#wird',style:'color:var(--accent)'},'سجّل الصفحة التي وقفت عندها'))));
+  const sb=T&&scholarsBox(T);if(sb)kids.push(sb);
+  v.replaceChildren(...kids);
+  if(wrKeep!=null){window.scrollTo(0,wrKeep);wrKeep=null}
+  wirdBar(r);wakeCheck();
+  // the tafsir of today's ayat is fetched now, so it is there offline too
+  for(const j of new Set(list.map(x=>juzOfAyah(x.s,x.a))))loadTaf(j)}
+function wirdDone(r){const f=wirdAdvance(r.to-r.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');wirdQuietRefresh(true)}
+function wirdBar(r){let bar=$('.abar');if(bar)bar.remove();
+  const done=r.done?el('span',{class:'tick',style:'padding-inline:8px'},icon('check'),'أتممته'):el('button',{class:'btn primary',type:'button',onclick:()=>wirdDone(r)},icon('check'),'تمّت');
+  const T=curTopic();
+  const tb=TOP?el('button',{class:'btn quiet',type:'button',style:'min-width:0;overflow:hidden','aria-label':'الموضوع','title':'الموضوع',onclick:()=>topicSheet()},el('span',{class:'tname'},T?T.name:'الموضوع')):null;
+  const aa=el('button',{class:'btn quiet ib',type:'button','aria-label':'إعدادات القراءة',title:'إعدادات القراءة',onclick:()=>prefsSheet(false)},icon('type'));
+  bar=el('div',{class:'abar'},el('div',{class:'progress'},el('i')),el('div',{class:'wrap'},done,tb,el('span',{class:'spacer'}),aa));document.body.append(bar);onScroll()}
 
 /* ============ hifz page ============ */
 async function renderHifz(){const v=view();v.replaceChildren(el('div',{class:'empty'},'جارٍ تحميل نص المصحف…'));
@@ -1382,6 +1590,7 @@ function renderAbout(){view().replaceChildren(el('h1',null,'عن المصادر'
   el('p',null,'نصوص الكتب منقولة كما هي من المكتبة الشاملة (shamela.ws)، بأرقام صفحات الطبعات المطبوعة، مع حواشي محققيها. لم يُضف إلى نص الكتب شيء، ولم يُكتب فيها كلام من غيرها.'),
   ...BOOKS.map(b=>el('div',null,el('h2',null,b.title),el('div',{class:'muted'},b.author+' (ت '+ar(b.died)+'هـ)'),el('div',{class:'small muted'},b.edition),el('div',{class:'note',style:'margin-top:6px'},b.note),el('a',{class:'small',style:'color:var(--accent)',href:'https://shamela.ws/book/'+b.id,target:'_blank',rel:'noopener'},'الكتاب في الشاملة'))),
   el('p',null,'نص المصحف في الحفظ والورد: مشروع تنزيل (tanzil.net) بالرسم العثماني، وأرقام الصفحات والأجزاء على مصحف المدينة.'),
+  el('p',null,'التفسير عند آيات موضوعك في الورد: نصّا «تيسير الكريم الرحمن» للسعدي و«تفسير القرآن العظيم» لابن كثير كما هما. أما «تأمّل» فخواطر مقترحة كُتبت بمساعدة الذكاء الاصطناعي لتعين على ربط الآية بحالك، وليست من كلام المفسّرين، وتظهر دائمًا منفصلة عنه وموسومة بذلك.'),
   el('p',{class:'muted small'},'تُحفظ قراءاتك وفوائدك وخطتاك في حسابك هنا، ولا يراها غيرك.')))}
 
 applyPrefs();render();startSync();

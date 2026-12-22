@@ -36,6 +36,106 @@ BOOKS = [
               dict(pid=82, i=1, title='أنزل القرآن على سبعة أحرف', depth=1)]),
 ]
 
+# --- topical readings («من كتب العلماء»): chosen chapters of whole books, fetched by page range ------------------------
+# Only the pages of the chosen chapters are saved (fetch.sh BOOK FROM TO), up to the page where the next chapter starts.
+# `topics` maps a chapter's Shamela TOC label to the wird topic of its readings; every other chapter is skipped.
+# `flat_toc` keeps only the chapters (depth 0) as headings: their sub-headings are the editor's, and splitting a chapter
+# at ~1100 words gives readings of the right length. `extra` adds a heading inside a chapter (with skip=True it opens
+# a stretch that is left out); `skip_nodes` leaves out only the span a heading opens, not the headings under it.
+TOPICAL = [
+  dict(key='jami', id='4268', title='جامع العلوم والحكم', author='زين الدين أبو الفرج عبد الرحمن بن أحمد بن رجب الحنبلي', died=795,
+       edition='تحقيق: شعيب الأرناؤوط وإبراهيم باجس. مؤسسة الرسالة، بيروت، الطبعة السابعة ١٤١٧هـ',
+       note='شرح ابن رجب فيه الأربعين النووية وزاد عليها. يخرّج الأحاديث ويبيّن درجتها في الغالب، وتخريج المحققَين وأحكامهما في الحواشي تحت كل قراءة.',
+       skip=[], flat_toc=True,
+       topics={'الحديث الثامن عشر': 'tawba', 'الحديث التاسع عشر': 'rizq',
+               'الحديث الثاني والأربعون': 'tawba', 'الحديث التاسع والأربعون': 'rizq'},
+       # of the eighteenth hadith only the commentary on «وأتبع السيئة الحسنة تمحها» is taken, up to where Ibn Rajab
+       # turns to the two juristic questions (do good deeds expiate major sins; must one repent of minor ones)
+       skip_nodes=['الحديث الثامن عشر'],
+       titles={'الحديث الثامن عشر': 'الحديث الثامن عشر: «اتق الله حيثما كنت»',
+               'الحديث التاسع عشر': 'الحديث التاسع عشر: «احفظ الله يحفظك»',
+               'الحديث الثاني والأربعون': 'الحديث الثاني والأربعون: «يا ابن آدم إنك ما دعوتني ورجوتني غفرت لك»',
+               'الحديث التاسع والأربعون': 'الحديث التاسع والأربعون: «لو أنكم توكلون على الله حق توكله»'},
+       extra=[dict(pid=405, i=4, title='«وأتبع السيئة الحسنة تمحها»', depth=1),
+              dict(pid=419, i=3, title='', depth=1, skip=True),
+              # Ibn Rajab's note that al-Nawawi's forty-two end here, and that he adds eight more
+              dict(pid=935, i=5, title='', depth=1, skip=True)]),
+  dict(key='uddah', id='252', title='عدة الصابرين وذخيرة الشاكرين', author='أبو عبد الله محمد بن أبي بكر ابن قيم الجوزية', died=751,
+       edition='تحقيق: إسماعيل بن غازي مرحبا. دار عطاءات العلم، الرياض - دار ابن حزم، بيروت، الطبعة الرابعة ١٤٤٠هـ',
+       note='يسوق ابن القيم الآيات والأحاديث والآثار في الصبر ويعزوها غالبًا، وتخريج المحقق وأحكامه وفروق النسخ في الحواشي تحت كل قراءة.',
+       skip=[], flat_toc=True,
+       topics={t: 'sabr' for t in (
+           'الباب الثاني في حقيقة الصبر وكلام الناس فيه',
+           'الباب الثاني عشر في الأسباب التي تعين على الصبر',
+           'الباب الثالث عشر في بيان أن الإنسان لا يستغني عن الصبر في حال من الأحوال',
+           'الباب الرابع عشر في بيان أشق الصبر على النفوس',
+           'الباب الخامس عشر في ذكر ما ورد في الصبر من نصوص الكتاب العزيز',
+           'الباب التاسع عشر في أن الصبر نصف الإيمان وأن الإيمان نصفان: نصف صبر، ونصف شكر',
+           'الباب الخامس والعشرون في بيان الأمور المضادة للصبر والمنافية له والقادحة فيه')}),
+  dict(key='tuhfa', id='229', title='تحفة المودود بأحكام المولود', author='أبو عبد الله محمد بن أبي بكر ابن قيم الجوزية', died=751,
+       edition='تحقيق: عثمان بن جمعة ضميرية. دار عطاءات العلم، الرياض - دار ابن حزم، بيروت، الطبعة الرابعة ١٤٤٠هـ',
+       note='أُخذت من الكتاب أبوابه في الولد وتربيته، وتُركت أبواب الأحكام الفقهية (العقيقة والتسمية والختان وغيرها). تخريج المحقق وأحكامه في الحواشي تحت كل قراءة.',
+       skip=[], flat_toc=True,
+       topics={t: 'usra' for t in (
+           'الباب الأول في استحباب طلب الولد',
+           'الباب الثاني في كراهة تسخط البنات',
+           'الباب الثالث في استحباب بشارة من ولد له ولد وتهنئته',
+           'الباب الخامس عشر: وجوب تأديب الأولاد وتعليمهم والعدل بينهم',
+           'الباب السادس عشر: فصول نافعة في تربية الأطفال')},
+       # the long philological argument over «ذلك أدنى ألا تعولوا» (al-Shafi'i's reading against the majority's)
+       extra=[dict(pid=69, i=4, title='', depth=1, skip=True)]),
+]
+BOOKS += TOPICAL
+
+# The topical books' editions print verse numbers inside the Qur'an quotations («مَخْرَجًا (٢) وَيَرْزُقْهُ»), which
+# would be read as footnote markers and cut the quotation in pieces; al-Uddah's also prints the Qur'an as plain text in
+# ﴿…﴾. Each quotation becomes one {…} run without its verse numbers, as the reader and the verse picker expect.
+# A «(n)» in it stays only when it is a footnote of the page, is not one of the verses that the reference after the
+# quotation names, and does not follow the last word of a verse n of the mushaf
+# («﴿وَجَعَلْنَا مِنْهُمْ (١) أَئِمَّةً … (٢٤)﴾ [السجدة: ٢٤]» keeps its note 1; «مَخْرَجًا (٢) وَيَرْزُقْهُ» loses its verse number).
+VNUM = re.compile(r'\s*\(([٠-٩]+)\)')
+VREF = re.compile(r'\s*\[[^\[\]]*:\s*[٠-٩][^\[\]]*\]')
+def _endkey(w): return norm(w).replace('ا', '').replace(' ', '')
+VERSE_END = {}   # verse number -> last words of the verses with that number (the mushaf's spelling, alifs dropped)
+def _verse_ends():
+    qf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site', 'data', 'quran.json')
+    for sura in json.load(open(qf, encoding='utf-8'))['s']:
+        for n, v in enumerate(sura[1], 1):
+            w = [x for x in (_endkey(y) for y in v.split()) if x]
+            if w: VERSE_END.setdefault(n, set()).add(w[-1])
+def verse_number(n, before):
+    if not VERSE_END: _verse_ends()
+    w = [x for x in (_endkey(y) for y in before.split()[-3:]) if x]
+    return bool(w) and w[-1] in VERSE_END.get(n, ())
+def quran_runs(p, notes):
+    full = ''.join(t for c, t in p)
+    if not re.search('[{}﴿﴾]', full): return p
+    owner = []
+    for k, (c, t) in enumerate(p): owner += [k] * len(t)
+    spans, a = [], None   # (start, end, opened here, closed here); a quotation may run in from or out to another page
+    for j, ch in enumerate(full):
+        if ch in '{﴿' and a is None: a = j
+        elif ch in '}﴾':
+            spans.append((0 if a is None else a, j + 1, a is not None, True)); a = None
+    if a is not None: spans.append((a, len(full), True, False))
+    out, pos = [], 0
+    def put(c, t):
+        if out and out[-1][0] == c: out[-1][1] += t
+        else: out.append([c, t])
+    for a, b, opened, closed in spans:
+        for j in range(pos, a): put(p[owner[j]][0], full[j])
+        ref = VREF.match(full, b)
+        nums = [to_int(x) for x in re.findall('[٠-٩]+', ref.group(0).split(':', 1)[1])] if ref else []
+        verses = set(range(min(nums), max(nums) + 1)) if nums else set()
+        seg = full[a:b]
+        def keep(m):
+            n = to_int(m.group(1))
+            return m.group(0) if n in notes and n not in verses and not verse_number(n, seg[:m.start()]) else ''
+        inner = VNUM.sub(keep, seg).replace('﴿', '{').replace('﴾', '}')
+        put('q', inner); pos = b
+    for j in range(pos, len(full)): put(p[owner[j]][0], full[j])
+    return out
+
 AR_DIG = '٠١٢٣٤٥٦٧٨٩'
 def to_int(s):
     return int(''.join(str(AR_DIG.index(c)) if c in AR_DIG else c for c in s))
@@ -315,12 +415,26 @@ for B in BOOKS:
             if k not in seen:
                 seen[k] = dict(pid=pid, title=title, depth=depth, path=list(stack), o=order); order += 1
     toc = sorted(seen.values(), key=lambda x: (x['pid'], x['depth'], x['o']))
+    if B.get('flat_toc'): toc = [n for n in toc if n['depth'] == 0]
+    if B.get('topics'):   # only some pages were fetched: headings on the others have nowhere to go
+        have = {pg['pid'] for pg in pages}
+        toc = [n for n in toc if n['pid'] in have]
     # flatten paragraphs with (pid, pnum, footnote-key)
     flat = []
     drop = set(B.get('drop_pids', []))
     for pg in pages:
         if pg['pid'] in drop: continue
-        paras = mark_notes(pg['paras'], pg['notes'])
+        paras = pg['paras']
+        if B.get('topics'):
+            paras = [quran_runs(p, pg['notes']) for p in paras]
+            # «الباب الثاني» | «في كراهة تسخط البنات»: a chapter heading printed on two lines is one heading
+            k = 0
+            while k + 1 < len(paras):
+                t0, t1 = plain(paras[k]).strip(), plain(paras[k + 1]).strip()
+                if re.fullmatch(r'الباب\s+\S+(\s+\S+)?(\s+\S+)?', t0) and len(paras[k]) == 1 and t1.startswith('في ') and len(t1.split()) <= 14:
+                    paras[k:k + 2] = [[[paras[k][0][0], t0 + ' ' + plain(paras[k + 1]).strip()]]]
+                k += 1
+        paras = mark_notes(paras, pg['notes'])
         for i, p in enumerate(paras):
             # footnote runs carry their page, so that a paragraph can run over two pages
             runs = [['f', (pg['pid'], t)] if c == 'f' else [c, t] for c, t in p]
@@ -371,10 +485,15 @@ for B in BOOKS:
         n['path'] = parent + [n['title']]
         toc.append(n)
     # a paragraph that a printed page break cut mid-sentence is joined to its continuation, with an inline page mark
-    flat, remap = join_page_breaks(B, flat, {n['at'] for n in toc}, {pg['pid']: k for k, pg in enumerate(pages)})
+    # (in a book fetched by ranges, pages either side of a gap are not neighbours)
+    flat, remap = join_page_breaks(B, flat, {n['at'] for n in toc},
+                                   {pg['pid']: pg['pid'] for pg in pages} if B.get('topics') else {pg['pid']: k for k, pg in enumerate(pages)})
     for n in toc: n['at'] = remap[n['at']]
     # skip subtrees
-    def skipped(n): return n.get('skip') or any(s in n['path'] for s in B['skip'])
+    def skipped(n):
+        if B.get('topics') and (n['path'][0] not in B['topics'] or (n['o'] >= 0 and n['title'] in B.get('skip_nodes', []))):
+            return True
+        return n.get('skip') or any(s in n['path'] for s in B['skip'])
     # boundaries; the text before the first TOC node (a book card) is not part of any chapter
     bounds = sorted({n['at'] for n in toc} | {len(flat)})
     nodes_at = {}
@@ -443,6 +562,8 @@ for B in BOOKS:
         for p in r['paras']:
             for pid in p['pids']: lastpara[pid] = p
             refs.update(t for c, t in p['runs'] if c == 'f')
+    if B.get('topics'):
+        for p in flat: refs.update(t for c, t in p['runs'] if c == 'f')
     items = []
     for k, r in enumerate(out):
         ps = r['paras']
@@ -470,6 +591,8 @@ for B in BOOKS:
                             WARN.append('%s p%d: note %d has no marker in the text; listed unanchored' % (B['key'], pid, num))
         path = [retitle.get(x, x) for x in r['node']['path'] if x not in (B['title'],)]
         title = retitle.get(r['node']['title'], r['node']['title'])
+        if B.get('titles'):   # a bare «الحديث التاسع عشر» says nothing in a topic list: add the hadith's opening words
+            path = [B['titles'].get(x, x) for x in path]; title = B['titles'].get(title, title)
         first = ps[1] if ps[0].get('sub') and len(ps) > 1 else ps[0]   # ids predate the moved marginal headings
         # ids also predate the completed titles and the page-break joins: they hash the TOC label and the unjoined text
         rid = B['key'] + '-' + hashlib.sha1((r['node']['title'] + '|' + first.get('idtext', plain(first['runs']))[:200]).encode()).hexdigest()[:8]
@@ -485,10 +608,11 @@ for B in BOOKS:
                         vs.append([qt, rr[j + 1][1].strip()])
         items.append(dict(id=rid, v=vs[:3] or None, t=title, path=path, part=r['part'], sp=[ps[0]['pid'], ps[-1]['pids'][-1]],
                           pp=[ps[0]['pnum'], pnum[ps[-1]['pids'][-1]]], w=w, body=body, fn=fns))
+        if B.get('topics'): items[-1]['topic'] = B['topics'][r['node']['path'][0]]
     ids = [x['id'] for x in items]
     assert len(ids) == len(set(ids)), 'dup ids ' + B['key']
     meta = {k: B[k] for k in ('key', 'id', 'title', 'author', 'died', 'edition', 'note')}
-    meta['readings'] = [{k: x[k] for k in ('id', 't', 'path', 'part', 'pp', 'sp', 'w', 'v') if x.get(k) is not None or k in ('part',)} for x in items]
+    meta['readings'] = [{k: x[k] for k in ('id', 't', 'path', 'part', 'pp', 'sp', 'w', 'v', 'topic') if x.get(k) is not None or k in ('part',)} for x in items]
     allbooks.append(meta)
     json.dump(items, open(f'{OUT}/{B["key"]}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     summary.append((B['key'], len(pages), len(items), sum(x['w'] for x in items), sum(len(x['fn']) for x in items)))

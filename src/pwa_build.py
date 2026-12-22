@@ -26,9 +26,21 @@ __FONTS__
 head = head.replace('__FONTS__', preload + '\n<style>\n' + fontcss + '</style>')
 open(OUT + '/index.html', 'w', encoding='utf-8').write(head + page + '\n</body></html>\n')
 hashes = {}
-for f in sorted(os.listdir(SITE + '/data')):
-    shutil.copy(SITE + '/data/' + f, OUT + '/data/' + f)
-    hashes['data/' + f] = hashlib.sha1(open(SITE + '/data/' + f, 'rb').read()).hexdigest()[:10]
+# data/ may hold folders (data/tafsir/<juz>.json): every file is copied and fingerprinted under its path from the site root
+for root, dirs, files in os.walk(SITE + '/data'):
+    dirs.sort()
+    for f in sorted(files):
+        if f.startswith('.'):
+            continue
+        rel = os.path.relpath(os.path.join(root, f), SITE).replace(os.sep, '/')
+        os.makedirs(os.path.dirname(OUT + '/' + rel), exist_ok=True)
+        shutil.copy(SITE + '/' + rel, OUT + '/' + rel)
+        hashes[rel] = hashlib.sha1(open(SITE + '/' + rel, 'rb').read()).hexdigest()[:10]
+# the tafsir files are fetched only when a topic's ayah is opened: past ~3 MB in all they are not stored at install
+# but on first use (still under their fingerprint, so an update replaces exactly the changed ones)
+LAZY_PREFIX = 'data/tafsir/'
+lazy_size = sum(os.path.getsize(SITE + '/' + r) for r in hashes if r.startswith(LAZY_PREFIX))
+lazy = sorted(r for r in hashes if r.startswith(LAZY_PREFIX)) if lazy_size > 3 * 1024 * 1024 else []
 os.makedirs(OUT + '/fonts', exist_ok=True)
 for f in FONTS:
     shutil.copy(HERE + '/fonts/' + f, OUT + '/fonts/' + f)
@@ -40,7 +52,7 @@ json.dump({"name": "أهل القرآن", "short_name": "أهل القرآن", "
            "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
           open(OUT + '/manifest.webmanifest', 'w'), ensure_ascii=False, indent=1)
 ver = hashlib.sha1((open(OUT + '/index.html', 'rb').read()) + json.dumps(hashes).encode()).hexdigest()[:10]
-sw = open(HERE + '/sw_template.js').read().replace('__VER__', ver).replace('__HASHES__', json.dumps(hashes))
+sw = open(HERE + '/sw_template.js').read().replace('__VER__', ver).replace('__HASHES__', json.dumps(hashes)).replace('__LAZY__', json.dumps(lazy))
 open(OUT + '/sw.js', 'w').write(sw)
 # keep the build sources in the repo
 os.makedirs(OUT + '/src/icons', exist_ok=True)
@@ -50,4 +62,4 @@ for f in ['parse.py', 'check.mjs', 'pwa_build.py', 'sw_template.js']:
     shutil.copy(HERE + '/' + f, OUT + '/src/' + f)
 shutil.copy(SITE + '/index.html', OUT + '/src/page.html')
 for f in os.listdir(HERE + '/icons'): shutil.copy(HERE + '/icons/' + f, OUT + '/src/icons/' + f)
-print('built', OUT, 'version', ver)
+print('built', OUT, 'version', ver, '·', len(hashes), 'fingerprinted files ·', len(lazy), 'cached on first use (%.1f MB of tafsir)' % (lazy_size / 1048576))

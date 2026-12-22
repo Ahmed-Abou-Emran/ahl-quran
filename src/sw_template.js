@@ -1,16 +1,18 @@
-// Offline cache for أهل القرآن. Everything is stored at install, so the app works offline after its first open.
+// Offline cache for أهل القرآن. Everything but LAZY is stored at install, so the app works offline after its first open.
 // Shell (index.html, manifest, icons): network first with a 3 s limit, cache as fallback.
 // Data files (books, Qur'an text) and the app's own fonts (fonts/*.woff2): cache first, each stored under a fingerprint of its content (H, written at build time),
 // in a cache that survives app updates; after a content change only the changed files are fetched again.
+// LAZY (the tafsir files, when they are large in all) are left out of the install and stored the first time the app asks for one.
 const V='aq-shell-__VER__',C='aq-data';
 const H=__HASHES__;
+const LAZY=new Set(__LAZY__);
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const base=()=>new URL(self.registration.scope).pathname;
 const keyOf=u=>{const rel=u.pathname.slice(base().length);return H[rel]?new URL(rel+'?h='+H[rel],self.registration.scope).href:null};
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const s=await caches.open(V);await s.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})));
   const c=await caches.open(C);
-  for(const rel of Object.keys(H)){const key=new URL(rel+'?h='+H[rel],self.registration.scope).href;if(await c.match(key))continue;
+  for(const rel of Object.keys(H)){if(LAZY.has(rel))continue;const key=new URL(rel+'?h='+H[rel],self.registration.scope).href;if(await c.match(key))continue;
     try{const res=await fetch(new Request(rel,{cache:'reload'}));if(res.ok)await c.put(key,res)}catch(e){}}
   await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
