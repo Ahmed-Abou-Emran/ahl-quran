@@ -452,6 +452,7 @@ mark.hl{background:var(--gold-soft);color:inherit;border-radius:2px;padding:0 1p
 .tafs .qv{font-family:var(--f-quran);font-size:1.05em}
 .tafs .qv::before{content:"﴿";color:var(--gold);padding-inline-end:.12em}
 .tafs .qv::after{content:"﴾";color:var(--gold);padding-inline-start:.12em}
+.chip[aria-pressed=true] .muted{color:inherit;opacity:.75}
 .tart{max-width:var(--mw,30em);margin:0 auto}
 .tart .tafs{min-height:0;margin-top:14px}
 .tintro{font-family:var(--f-body);font-size:var(--read);line-height:var(--lh);margin:0 0 14px}
@@ -1398,7 +1399,7 @@ async function renderFind(){const q=el('input',{id:'q',type:'search',placeholder
 /* ============ wird page ============ */
 async function renderWird(){await Promise.all([loadQ().catch(()=>{}),loadTopics()]);const W=S.wird;const v=view();
   const kids=[el('h1',null,'ورد التلاوة')];
-  const planChips=el('div',{class:'chips'},WPLANS.map(([d,t,sub])=>el('button',{class:'chip',type:'button','aria-pressed':W.days===d?'true':'false',title:sub,onclick:()=>{W.days=d;W.per=Math.ceil(604/d);if(!W.pos)W.pos=1;if(!W.start)W.start=today();touch('wird');renderWird()}},t)));
+  const planChips=el('div',{class:'chips'},WPLANS.map(([d,t,sub])=>el('button',{class:'chip',type:'button','aria-pressed':W.days===d?'true':'false',title:sub,onclick:()=>{const had=!!wPer();W.days=d;W.per=Math.ceil(604/d);if(!W.pos)W.pos=1;if(!W.start)W.start=today();touch('wird');if(had)toast('وردك الآن '+ar(W.per)+' صفحة يوميًا، من موضعك الحالي');renderWird()}},t,el('span',{class:'muted small'},' · '+sub))));
   if(!wPer()){kids.push(el('p',{class:'muted'},'اختر مدة الختمة. يُحسب وردك اليومي بصفحات مصحف المدينة (٦٠٤ صفحات)، وتبدأ كل يوم من حيث وقفت. إن فاتك يوم فلا دَين عليك؛ تكمل من موضعك.'),planChips);v.replaceChildren(...kids);return}
   const w=wirdToday();const left=605-(W.pos||1);const end=dayStr(dayNum(today())+(w.left===0?Math.ceil(left/w.per):(left<=w.left?0:Math.ceil((left-w.left)/w.per))));
   kids.push(el('div',{class:'sheet stack'},
@@ -1417,11 +1418,12 @@ async function renderWird(){await Promise.all([loadQ().catch(()=>{}),loadTopics(
     el('div',null,el('b',null,fmtDate(end)),el('span',null,'تختم بإذن الله نحو')),
     W.khatmas?el('div',null,el('b',null,ar(W.khatmas)),el('span',null,W.khatmas===1?'ختمة أتممتها':'ختمات أتممتها')):null);
   kids.push(facts);
+  kids.push(el('section',{class:'stack',style:'margin-top:26px'},el('h2',null,'مدة الختمة'),el('p',{class:'muted small',style:'margin:0'},'غيّرها متى شئت؛ تكمل من موضعك ويتغيّر مقدار وردك اليومي فقط.'),planChips));
   if(TOP)kids.push(el('section',{class:'stack',style:'margin-top:26px'},el('h2',null,'موضوع تتدبّره في وردك'),topicPicker(()=>renderWird())));
   // last 7 days, quiet
   const t=dayNum(today());const days=[];let mx=w.per;for(let i=6;i>=0;i--){const d=dayStr(t-i);const n=(W.log&&W.log[d])||0;mx=Math.max(mx,n);days.push([d,n])}
   kids.push(el('div',{style:'margin-top:22px'},el('h3',null,'آخر سبعة أيام'),el('div',{class:'wk','aria-label':'صفحات كل يوم'},days.map(([d,n])=>el('div',{title:ar(n)+' صفحة'},el('i',{class:n?'':'z',style:'height:'+(n?Math.max(6,48*n/mx):2)+'px'}),new Intl.DateTimeFormat('ar',{weekday:'narrow'}).format(new Date(d+'T12:00:00')))))));
-  kids.push(el('details',{class:'more',style:'margin-top:22px'},el('summary',null,'غيّر مدة الختمة أو ابدأ من موضع آخر'),el('div',{class:'stack',style:'padding:10px 0'},planChips,
+  kids.push(el('details',{class:'more',style:'margin-top:22px'},el('summary',null,'ابدأ ختمة جديدة أو ألغِ الخطة'),el('div',{class:'stack',style:'padding:10px 0'},
     el('div',{class:'row'},el('button',{class:'btn',onclick:()=>{W.pos=1;touch('wird');renderWird()}},'ابدأ ختمة جديدة من الفاتحة'),el('button',{class:'btn quiet',onclick:()=>{S.wird={};touch('wird');renderWird()}},'إلغاء الخطة')))));
   kids.push(el('p',{class:'muted small',style:'margin-top:18px'},'من آداب التلاوة في التبيان: ',el('a',{href:'#find',onclick:()=>{}},'ابحث عن «الترتيل» أو «التدبر»'),'.'));
   v.replaceChildren(...kids)}
