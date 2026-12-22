@@ -231,10 +231,15 @@ details.more summary{cursor:pointer;color:var(--accent);min-height:40px;display:
 mark.hl{background:var(--gold-soft);color:inherit;border-radius:2px;padding:0 1px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hlbar{position:fixed;inset:auto 0 calc(66px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none}
 .hlbar .wrap{justify-content:center}
+/* bars and buttons are never part of a text selection */
+.hlbar,.hlbar *,.abar,.abar *,.tabs,.tabs *,button,.btn,.chip,.backpill,.toast{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hlbar .row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--float);padding:6px;width:max-content;max-width:100%;margin:0 auto;pointer-events:auto;gap:6px}
 .hlbar .btn{min-height:40px;padding:0 12px}
 .sheetx{position:fixed;inset:auto 0 0;z-index:30;background:var(--surface);border-top:1px solid var(--line);box-shadow:var(--float);padding-block:14px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;max-height:80dvh;overflow:auto}
-.sheetbg{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.28)}
+.sheetbg{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.28);touch-action:none}
+/* the page behind an open sheet does not scroll */
+html.sheet-open,html.sheet-open body{overflow:hidden}
+.sheetx{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheethd{position:sticky;top:-14px;z-index:2;background:var(--surface);padding-block:8px;margin-block:-8px 0}
 .sheetx .seg{flex-wrap:wrap;border-radius:var(--r2)}
 .backpill{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--ink);color:var(--bg);border:0;border-radius:var(--pill);min-height:40px;padding:0 16px;box-shadow:var(--float)}
@@ -967,7 +972,7 @@ function applyPrefs(){const P=S.prefs||{};const r=document.documentElement.style
   const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();// the installed app's status bar follows the page
   for(const m of document.querySelectorAll('meta[name="theme-color"]')){if(!m.dataset.o)m.dataset.o=m.content;m.content=t&&bg?bg:m.dataset.o}}
 let sheetHist=false,sheetFrom=null;
-function dropSheets(){for(const s of document.querySelectorAll('.sheetx,.sheetbg'))s.remove()}
+function dropSheets(){for(const s of document.querySelectorAll('.sheetx,.sheetbg'))s.remove();document.documentElement.classList.remove('sheet-open')}
 // nav: the page itself is changing, so the history entry of the sheet is left alone
 function closeSheets(nav){const had=!!$('.sheetx');dropSheets();if(sheetHist){sheetHist=false;if(nav!==true)try{history.back()}catch(e){}}
   if(had&&nav!==true&&sheetFrom&&sheetFrom.isConnected)try{sheetFrom.focus({preventScroll:true})}catch(e){}sheetFrom=null}
@@ -976,7 +981,7 @@ addEventListener('popstate',()=>{if(sheetHist){sheetHist=false;dropSheets()}});
 function sheet(title,...kids){const was=!!$('.sheetx');dropSheets();if(!was)sheetFrom=document.activeElement;
   const x=el('button',{class:'tb',type:'button','aria-label':'إغلاق',onclick:()=>closeSheets()},icon('close'));
   const s=el('div',{class:'sheetx',role:'dialog','aria-label':title},el('div',{class:'wrap stack'},el('div',{class:'row sheethd'},el('h3',null,title),el('span',{class:'spacer'}),x),...kids));
-  document.body.append(el('div',{class:'sheetbg',onclick:()=>closeSheets()}),s);
+  document.body.append(el('div',{class:'sheetbg',onclick:()=>closeSheets()}),s);document.documentElement.classList.add('sheet-open');
   if(!sheetHist)try{history.pushState({sheet:1},'');sheetHist=true}catch(e){}
   try{x.focus({preventScroll:true})}catch(e){}return s}
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheets();hideBar()}});
