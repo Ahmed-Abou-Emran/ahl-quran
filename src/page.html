@@ -401,14 +401,24 @@ const saveLocal=()=>{ls.set(LSK,JSON.stringify(S));ls.set(LSK+'-dirty',JSON.stri
 let DB=null,UID=null,ready=false,syncStop=false;const inflight=new Set();let flushT=null,backoff=1500;
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,kk)=>(o[kk]=x[kk],o),{}):x);
 function touch(k){S[k].u=Date.now();dirty.add(k);saveLocal();clearTimeout(flushT);flushT=setTimeout(flush,700)}
+const badDocs=new Set();let badTold=false;
+function syncErrLine(){let e=null;try{e=JSON.parse(ls.get('aq-sync-err')||'null')}catch(x){}if(!e)return '';const nm={reading:'القراءة والتظليل',wird:'الورد',hifz:'الحفظ',prefs:'الإعدادات'}[e.k]||e.k;
+  return 'آخر تعذّر في الحفظ: '+nm+' · '+e.c+(e.st?' ('+e.st+')':'')+' · '+Math.round(e.n/1024)+' ك.ب · '+agoAr(e.at)+(e.m?' · '+e.m:'')}
 async function pushDoc(k,data){if(DB)return DB.doc('data/users/'+UID+'/'+k).set(data);if(SBA())return sbPush(k,data);throw {code:'offline'}}
 const syncOn=()=>(DB&&ready)||(SBA()&&sbReady);
-async function flush(){if(!syncOn()||syncStop)return;for(const k of [...dirty]){if(inflight.has(k))continue;inflight.add(k);const snap=JSON.stringify(S[k]);
-  try{await pushDoc(k,JSON.parse(snap));backoff=1500;if(JSON.stringify(S[k])===snap)dirty.delete(k);saveLocal();sbPaint()}
-  catch(e){const c=e&&e.code;if(c==='invalid_argument'||c==='resource_exhausted'&&DB||c==='not_granted'||c==='permission_denied'||c==='rejected'){syncStop=true;toast('تعذّر الحفظ في حسابك؛ تقدّمك محفوظ على هذا الجهاز')}
+async function flush(){if(!syncOn()||syncStop)return;for(const k of [...dirty]){if(inflight.has(k)||badDocs.has(k))continue;inflight.add(k);const snap=JSON.stringify(S[k]);
+  try{await pushDoc(k,JSON.parse(snap));backoff=1500;ls.set('aq-sync-err','');if(JSON.stringify(S[k])===snap)dirty.delete(k);saveLocal();sbPaint()}
+  catch(e){const c=e&&e.code;
+    // what failed is kept, so it can be read on the account page
+    if(c&&c!=='offline'){try{ls.set('aq-sync-err',JSON.stringify({k,c:String(c),st:e.status||0,m:String(e.message||e.msg||'').slice(0,160),n:snap.length,at:Date.now(),via:DB?'claude':'sb'}))}catch(x){}}
+    // too many saves at once: wait and try again, nothing is lost
+    if(c==='resource_exhausted'&&DB){backoff=Math.max(backoff,30000)}
+    // one document the account refuses: the others still save; this one stays on the device
+    else if(c==='rejected'||c==='invalid_argument'){badDocs.add(k);if(!badTold){badTold=true;toast('تعذّر حفظ جزء من تقدّمك في حسابك؛ هو محفوظ على هذا الجهاز')}}
+    else if(c==='not_granted'||c==='permission_denied'){syncStop=true;toast('تعذّر الحفظ في حسابك؛ تقدّمك محفوظ على هذا الجهاز')}
     else if(c==='revoked'){if(DB)syncStop=true;else sbSignOut(true)}}
   finally{inflight.delete(k)}}
-  if(!syncStop&&syncOn()&&[...dirty].some(k=>!inflight.has(k))){setTimeout(flush,backoff);backoff=Math.min(backoff*2,60000)}}
+  if(!syncStop&&syncOn()&&[...dirty].some(k=>!inflight.has(k)&&!badDocs.has(k))){setTimeout(flush,backoff);backoff=Math.min(backoff*2,60000)}}
 // a doc changed here before the first server answer: merge instead of overwriting either side
 function mergeDoc(k,local,remote){local=local||{};remote=remote||{};
   if(k==='reading'){const m={};const lw=(local.u||0)>=(remote.u||0);for(const f of ['r','s','f','n','l','rv'])m[f]=lw?Object.assign({},remote[f]||{},local[f]||{}):Object.assign({},local[f]||{},remote[f]||{});
@@ -431,8 +441,8 @@ async function startSync(){
       const first=!ready;ready=true;let changed=false;
       for(const d of snap.docs){if(!d.exists||!KEYS.includes(d.id)||inflight.has(d.id))continue;
         if(d.metadata&&d.metadata.hasPendingWrites)continue;const v=JSON.parse(JSON.stringify(d.data()));
-        if(dirty.has(d.id)){if(first){S[d.id]=mergeDoc(d.id,S[d.id],v);changed=true}continue}
-        if(canon(v)!==canon(S[d.id])){S[d.id]=v;changed=true}}
+        if(dirty.has(d.id)){if(first){setDoc(d.id,mergeDoc(d.id,S[d.id],v));changed=true}continue}
+        if(canon(v)!==canon(S[d.id])){setDoc(d.id,v);changed=true}}
       if(!S.hifz.pieces)S.hifz.pieces=[];fixReading();if(!S.prefs)S.prefs={isnad:1,size:1};
       saveLocal();applyPrefs();if(dirty.size)flush();
       if(changed)softRefresh()
@@ -466,7 +476,7 @@ async function sbApi(path,opt={},auth=true){
   if(auth){const t=await sbToken();if(!t)throw {code:AUTH?'offline':'revoked'};h.Authorization='Bearer '+t}
   let r;try{r=await fetch(SB.url+path,Object.assign({},opt,{headers:h}))}catch(e){throw {code:'offline'}}
   if(!r.ok){let j={};try{j=await r.json()}catch(e){}if(auth&&r.status===401&&AUTH)AUTH.exp=0;
-    throw {code:j.error_code||(auth&&r.status===403?'revoked':auth&&(r.status===400||r.status===413)?'rejected':(j.code||('http_'+r.status))),status:r.status}}
+    throw {code:j.error_code||(auth&&r.status===403?'revoked':auth&&(r.status===400||r.status===413)?'rejected':(j.code||('http_'+r.status))),status:r.status,message:(j.code?j.code+' ':'')+(j.message||j.msg||j.error_description||'')}}
   const t=await r.text();return t?JSON.parse(t):null}
 const PUSHED={};
 async function sbPush(k,data){
@@ -536,7 +546,7 @@ function installBox(){const box=el('div',{id:'installBox',class:'stack'});if(win
   if(installEvt)box.append(el('div',null,el('button',{class:'btn primary',onclick:async()=>{installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;box.replaceWith(installBox())}},'ثبّت التطبيق')));
   else box.append(el('p',{class:'muted small'},ios?'للتثبيت على iPhone: افتح الصفحة في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».':'للتثبيت: من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'));
   return box}
-function renderMe(){view().replaceChildren(el('h1',null,'حسابي والتثبيت'),el('div',{class:'stack',style:'margin-top:14px'},accountBox(),el('h2',{style:'margin-top:10px'},'التثبيت على الجهاز'),installBox(),el('h2',{style:'margin-top:10px'},'نقل التقدّم'),transferBox()))}
+function renderMe(){view().replaceChildren(el('h1',null,'حسابي والتثبيت'),syncErrLine()?el('p',{class:'note small',id:'syncErr',style:'user-select:text;-webkit-user-select:text'},syncErrLine()):null,el('div',{class:'stack',style:'margin-top:14px'},accountBox(),el('h2',{style:'margin-top:10px'},'التثبيت على الجهاز'),installBox(),el('h2',{style:'margin-top:10px'},'نقل التقدّم'),transferBox()))}
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')};
 
 /* ============ data ============ */
