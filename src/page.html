@@ -337,6 +337,11 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .herem{display:inline-block;margin-inline:.3em;padding:0 .7em;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:var(--pill);font-family:var(--f-body);font-size:.48em;font-weight:500;line-height:1.9;color:var(--accent);vertical-align:middle;white-space:nowrap;text-decoration:none;-webkit-user-select:none;user-select:none}
 .pstop{display:flex;justify-content:center}
 .pstop .btn{color:var(--muted);font-size:.82rem;font-weight:400}
+.wgap{margin:18px 0 4px;padding:10px 12px;text-align:center;font-family:var(--f-body);font-size:.82rem;line-height:1.8;color:var(--muted);border-block:1px solid var(--line)}
+.wgap:empty{padding:0;border-bottom:0}
+.xform .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xform .field input{width:100%;box-sizing:border-box}
+.xform .chips .chip{padding:0 12px}
 .wr-end .kdone{display:flex;flex-direction:column;align-items:center;gap:6px}
 .wr-end{max-width:var(--mw,30em);margin:26px auto 0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .wr-end .btn{min-width:14em}
@@ -480,9 +485,9 @@ function mergeDoc(k,local,remote){local=local||{};remote=remote||{};
     m.t={};for(const k2 of new Set([...Object.keys(remote.t||{}),...Object.keys(local.t||{})])){const seen=new Set();m.t[k2]=[];for(const x of [...((local.t||{})[k2]||[]),...((remote.t||{})[k2]||[])]){const key=x[0]+','+x[1];if(!seen.has(key)){seen.add(key);m.t[k2].push(x)}}m.t[k2]=tNorm(m.t[k2])}
     m.last=local.last||remote.last||null;m.u=Date.now();return m}
   const newer=(local.u||0)>=(remote.u||0)?local:remote,older=newer===local?remote:local;const m=JSON.parse(JSON.stringify(newer));
-  if(k==='wird'){const prog=w=>(w.khatmas||0)*605+(w.pos||1);if(prog(older)>prog(m)&&!((m.rs||0)>(older.u||0))){m.pos=older.pos;m.khatmas=older.khatmas;m.lastKhatma=older.lastKhatma}
+  if(k==='wird'){const prog=w=>(w.khatmas||0)*605+(w.pos||1);let P=newer;if(prog(older)>prog(m)&&!((m.rs||0)>(older.u||0))){m.pos=older.pos;m.khatmas=older.khatmas;m.lastKhatma=older.lastKhatma;P=older}
     const ta=w=>Array.isArray(w.at)&&w.at[3]||0;if(ta(older)>ta(m))m.at=older.at.slice();
-    m.log=Object.assign({},older.log||{});for(const d in newer.log||{})m.log[d]=Math.max(m.log[d]||0,newer.log[d]);m.u=Date.now();return m}
+    m.log=Object.assign({},older.log||{});for(const d in newer.log||{})m.log[d]=Math.max(m.log[d]||0,newer.log[d]);wirdMergeTwo(m,newer,older,P);m.u=Date.now();return m}
   if(k==='hifz'){const byId={};for(const p of older.pieces||[])byId[p.id]=p;for(const p of m.pieces||[]){const o=byId[p.id];if(o){const pl=p.last||'',ol=o.last||'';if(ol>pl){delete p.weak;Object.assign(p,o);if(o.weak)p.weak=Object.assign({},o.weak)}else if(ol===pl&&o.weak){p.weak=p.weak||{};for(const a in o.weak)p.weak[a]=Math.max(p.weak[a]||0,o.weak[a])}}delete byId[p.id]}
     m.pieces=(m.pieces||[]).concat(Object.values(byId));m.log=Object.assign({},older.log||{},newer.log||{});m.u=Date.now();return m}
   return m}
@@ -554,7 +559,7 @@ async function sbPull(){if(!SBA())return;if(sbPulling)return sbPulling;
 async function sbStart(){if(!SBA()){sbPaint();return}try{await sbPull()}catch(e){if(e&&e.code==='revoked')sbSignOut(true);sbPaint()}}
 function sbSignOut(expired){AUTH=null;sbReady=false;ls.set('aq-signed-out','1');for(const k in SEEN)delete SEEN[k];saveSeen();
   if(expired)toast('انتهى دخولك إلى حسابك؛ ادخل مرة أخرى لتستمر المزامنة');sbPaint()}
-function softRefresh(){if(typing())return;if(route==='wird-read')wirdQuietRefresh();else if(route.startsWith('r-')){const id=route.slice(2);const m=RIDX[id];if(m){bottomBar(id,m.b.readings[m.i+1]);
+function softRefresh(){if(typing())return;if(wrRoute())wirdQuietRefresh();else if(route.startsWith('r-')){const id=route.slice(2);const m=RIDX[id];if(m){bottomBar(id,m.b.readings[m.i+1]);
     // highlights that came from another device are painted now, unless words are being selected
     const art=$('article.reading');const sel=getSelection();if(art&&art.dataset.id===id&&art.dataset.h!==undefined&&art.dataset.h!==JSON.stringify(hlOf(id))&&!$('.hlbar')&&!$('.sheetx')&&(!sel||sel.isCollapsed))redraw(id)}}else if(route!=='find'&&!$('.sheetx'))render()}
 if(sbAvail()){
@@ -642,20 +647,120 @@ const WPLANS=[[60,'ختمة في شهرين'],[30,'ختمة في شهر'],[20,'�
 const wPer=()=>S.wird.per||0;
 function pageLabel(p){if(!Q)return 'صفحة '+ar(p);const [s,a]=Q.p[p-1];return 'صفحة '+ar(p)+' · '+Q.s[s-1][0]+' '+ar(a)}
 function juzOfPage(p){if(!Q)return 0;let j=1;const [s,a]=Q.p[p-1];for(let i=0;i<30;i++){const [js,ja]=Q.j[i];if(js<s||(js===s&&ja<=a))j=i+1}return j}
-function wirdToday(){const W=S.wird;const per=wPer();if(!per)return null;const t=today();const doneToday=(W.log&&W.log[t])||0;
+/* ---- the second wird, and the pages it has read for this khatma ----
+   W.x {a,b,per,nm,u, pos,n, d:[day,pages today,first,last,1 when the range ended today]}: a second daily wird over pages a–b with its own place;
+     n counts the times the range was completed. {off:1,u} is one taken away, so another device does not bring it back.
+   W.cov [[from,to],…] sorted, apart: pages read there that this khatma had not reached yet. The khatma passes over them: its place is always the
+     first page not read either way, and it is complete when no such page is left up to 604. Emptied when a khatma ends or a new one is started
+     (W.cr stamps a restart, so two devices never join pages of different khatmas).
+   W.xd [day,pages]: the second wird's share of W.log for that day · W.t0[2]: the pages the main wird read today, as ranges in reading order. */
+const wCov=()=>Array.isArray(S.wird.cov)?S.wird.cov:[];
+function covNorm(list){const out=[];for(const g of (list||[]).filter(g=>Array.isArray(g)&&g[0]>=1&&g[1]>=g[0]&&g[1]<=604).map(g=>[g[0],g[1]]).sort((a,b)=>a[0]-b[0])){const l=out[out.length-1];if(l&&g[0]<=l[1]+1)l[1]=Math.max(l[1],g[1]);else out.push(g)}return out}
+// the first page from p on that this khatma has not read yet (605: none is left)
+function wNext(p){for(const [f,t] of wCov()){if(p<f)break;if(p<=t)p=t+1}return p}
+// the next n unread pages from p, no further than page lim, as ranges
+function wSegs(p,n,lim=604){const out=[];const C=wCov();p=wNext(p);while(n>0&&p<=lim){const c=C.find(g=>g[0]>p);const e=Math.min(lim,p+n-1,c?c[0]-1:lim);out.push([p,e]);n-=e-p+1;p=wNext(e+1)}return out}
+const segsN=s=>s.reduce((k,g)=>k+g[1]-g[0]+1,0);
+const wUnread=(f,t)=>segsN(wSegs(f,605,t));
+const segsLabel=s=>s.map(([f,t])=>f===t?ar(f):ar(f)+' – '+ar(t)).join(' ثم ');
+const segJoin=s=>{const out=[];for(const g of s){const l=out[out.length-1];if(l&&g[0]===l[1]+1)l[1]=g[1];else out.push([g[0],g[1]])}return out};
+// a range of pages to show: {from,to} are its first and last page, segs its runs (more than one when the khatma passes over pages), n its count
+const mkR=(segs,o)=>Object.assign({from:segs[0][0],to:segs[segs.length-1][1],segs,n:segsN(segs)},o);
+const rSegs=r=>r.segs||[[r.from,r.to]];
+const daySegs=()=>{const z=S.wird.t0;return z&&z[0]===today()&&Array.isArray(z[2])&&z[2].length&&z[2].every(g=>Array.isArray(g)&&g[0]>=1&&g[1]>=g[0]&&g[1]<=604)?z[2]:null};
+function wirdKhatma(p0){const W=S.wird;const t=today();if(!W.t0||W.t0[0]!==t)W.t0=[t,p0];W.pos=1;W.khatmas=(W.khatmas||0)+1;W.lastKhatma=t;delete W.cov;delete W.cr}
+// the place never rests on a page already read in the second wird; with nothing left after it, the khatma is complete
+function wirdSettle(){const W=S.wird;if(!wCov().length)return false;const p0=W.pos||1;const p=wNext(p0);if(p===p0)return false;
+  if(p>604)wirdKhatma(p0);else W.pos=p;wirdAtTidy();touch('wird');return p>604}
+function wirdToday(){const W=S.wird;const per=wPer();if(!per)return null;wirdSettle();const t=today();
+  // the day's log holds both wirds; the main wird's share is what the second did not read
+  const doneToday=Math.max(0,((W.log&&W.log[t])||0)-(Array.isArray(W.xd)&&W.xd[0]===t?W.xd[1]||0:0));
   const from=W.pos||1;
   // the khatma ended today: the day is done, the next khatma starts tomorrow
-  const ended=W.lastKhatma===t&&W.t0&&W.t0[0]===t&&W.t0[1]>from;const left=ended?0:Math.max(0,per-doneToday);const to=Math.min(604,from+left-1);return {per,doneToday,from,to,left}}
-function wirdAdvance(pages){const W=S.wird;if(!W.log)W.log={};const t=today();if(!W.t0||W.t0[0]!==t)W.t0=[t,W.pos||1];let pos=(W.pos||1)+pages;W.log[t]=(W.log[t]||0)+pages;
-  let finished=false;if(pos>604){pos=1;W.khatmas=(W.khatmas||0)+1;W.lastKhatma=t;finished=true}
-  W.pos=pos;wirdAtTidy();for(const k of Object.keys(W.log))if(dayNum(t)-dayNum(k)>60)delete W.log[k];touch('wird');return finished}
-// "I stopped at the end of page n": up to three days' worth past the current place counts as read; anything else just moves the place
+  const ended=W.lastKhatma===t&&W.t0&&W.t0[0]===t&&W.t0[1]>from;const left=ended?0:Math.max(0,per-doneToday);
+  // today's wird is the next unread pages: those read in the second wird are passed over
+  const segs=wSegs(from,left);const n=segsN(segs);return {per,doneToday,from,to:n?segs[segs.length-1][1]:from-1,left,segs,n}}
+function wirdAdvance(pages){const W=S.wird;if(!W.log)W.log={};const t=today();const p0=W.pos||1;if(!W.t0||W.t0[0]!==t)W.t0=[t,p0];
+  const segs=wSegs(p0,pages);const z=W.t0;if(!Array.isArray(z[2]))z[2]=z[1]<p0?wSegs(z[1],605,p0-1):[];z[2]=segJoin(z[2].concat(segs));
+  W.log[t]=(W.log[t]||0)+pages;const pos=wNext((segs.length?segs[segs.length-1][1]:p0-1)+1);
+  const finished=segsN(segs)<pages||pos>604;if(finished)wirdKhatma(p0);else W.pos=pos;
+  wirdAtTidy();for(const k of Object.keys(W.log))if(dayNum(t)-dayNum(k)>60)delete W.log[k];touch('wird');return finished}
+// "I stopped at the end of page n": up to three days' worth of unread pages past the current place counts as read; anything else just moves the place
 function wirdSetPos(p){const W=S.wird;const prev=W.pos||1;p=Math.max(1,Math.min(605,p));
-  if(p>prev&&p-prev<=3*wPer()){return wirdAdvance(p-prev)?'khatma':'read'}if(p<prev)W.rs=Date.now();W.pos=p===605?1:p;wirdAtTidy();touch('wird');return 'moved'}
+  if(p>prev){const k=wUnread(prev,p-1);if(k&&k<=3*wPer())return wirdAdvance(k)?'khatma':'read'}if(p<prev)W.rs=Date.now();p=wNext(p);
+  // moved to where nothing is left: the place returns to the Fatiha, and what the second wird read stays with the khatma left behind
+  if(p>604){p=1;if(W.cov){delete W.cov;W.cr=Date.now()}}
+  W.pos=p;wirdAtTidy();touch('wird');return 'moved'}
+const wx=()=>{const x=S.wird.x;return wPer()&&x&&typeof x==='object'&&!x.off&&x.per>=1&&x.a>=1&&x.b>=x.a&&x.b<=604?x:null};
+const xName=x=>'الورد الثاني'+(x.nm?' · '+x.nm:'');
+const timesN=n=>cnt(n,'مرة واحدة','مرتين','مرات','مرة');
+// the second wird today: from its place, its daily amount, no further than the end of its range (the next day begins again from the first page)
+function xToday(){const x=wx();if(!x)return null;const d=Array.isArray(x.d)&&x.d[0]===today()?x.d:null;const done=d?d[1]||0:0;const pos=x.pos>=x.a&&x.pos<=x.b?x.pos:x.a;
+  const ended=!!(d&&d[4]);const left=ended?0:Math.max(0,Math.min(x.per,x.b-x.a+1)-done);const to=Math.min(x.b,pos+left-1);return {x,pos,from:pos,to,left,done,n:left?to-pos+1:0,ended,d}}
+function xRange(){const w=xToday();if(!w)return null;if(w.left>0)return mkR([[w.from,w.to]],{done:false,two:true});
+  const d=w.d;const ok=d&&d[2]>=1&&d[3]>=d[2]&&d[3]<=604;const p=w.pos>w.x.a?w.pos-1:w.x.b;return mkR([ok?[d[2],d[3]]:[p,p]],{done:true,two:true})}
+// n pages read in the second wird: logged for the day; those the khatma has not reached yet are remembered for it
+function xAdvance(n){const w=xToday();if(!w||n<1)return {};const W=S.wird,x=w.x,t=today();const f=w.pos,e=Math.min(x.b,f+n-1);n=e-f+1;
+  const pos=wNext(W.pos||1);if(e>=pos)W.cov=covNorm(wCov().concat([[Math.max(f,pos),e]]));
+  if(!W.log)W.log={};W.log[t]=(W.log[t]||0)+n;W.xd=[t,(Array.isArray(W.xd)&&W.xd[0]===t?W.xd[1]||0:0)+n];
+  x.d=[t,w.done+n,w.d&&w.d[2]>=1?w.d[2]:f,e];const ended=e>=x.b;if(ended){x.pos=x.a;x.n=(x.n||0)+1;x.d[4]=1}else x.pos=e+1;
+  for(const k of Object.keys(W.log))if(dayNum(t)-dayNum(k)>60)delete W.log[k];const khatma=wirdSettle();touch('wird');return {n,ended,khatma}}
+const xToast=r=>r.khatma?'ختمت القرآن، تقبّل الله منك':r.ended?'بلغت آخر وردك الثاني، تقبّل الله منك':'تقبّل الله منك';
+const xNextLine=w=>w.ended?'بلغت آخره'+(w.x.n>1?' للمرة '+ar(w.x.n):'')+'؛ تعود غدًا إلى أوله، صفحة '+ar(w.x.a):'تبدأ غدًا من '+pageLabel(w.pos);
+function xSave(a,b,per,nm){const W=S.wird;const x=wx()||{};if(x.a!==a||x.b!==b){x.n=0;if(!(x.pos>=a&&x.pos<=b))x.pos=a;if(Array.isArray(x.d))x.d.length=Math.min(x.d.length,4)}
+  x.a=a;x.b=b;x.per=per;if(nm)x.nm=nm;else delete x.nm;x.u=Date.now();W.x=x;touch('wird')}
+function xRemove(){S.wird.x={off:1,u:Date.now()};touch('wird')}
+// what the reader is told when today's pages pass over some, or end the khatma before page 604
+function wirdGapNote(r){if(!r||r.done||r.two||!r.n)return '';const a=rSegs(r).length>1?'ما بينها قرأته في وردك الثاني':'';const b=r.to<604&&wNext(r.to+1)>604?'بها تتمّ ختمتك، فما بعدها إلى آخر المصحف قرأته في وردك الثاني':'';
+  return a&&b?a+'، و'+b+'.':a||b?(a||b)+'.':''}
+// the second wird across two devices: the later-edited settings win, the further place and count are kept, and the pages remembered for the same khatma are joined
+function wirdMergeTwo(m,newer,older,P){const O=P===newer?older:newer;const ep=w=>(w.khatmas||0)+'/'+(w.cr||0);
+  const cov=covNorm((P.cov||[]).concat(ep(O)===ep(P)?O.cov||[]:[]));if(cov.length)m.cov=cov;else delete m.cov;if(P.cr)m.cr=P.cr;else delete m.cr;
+  // a day both wirds were read on: each side's main share and second share are merged apart, so neither hides the other
+  const xdn=(w,d)=>Array.isArray(w.xd)&&w.xd[0]===d?w.xd[1]||0:0;const days=[newer,older].map(w=>Array.isArray(w.xd)&&w.xd[0]).filter(Boolean).sort();
+  for(const d of new Set(days)){const main=w=>Math.max(0,((w.log||{})[d]||0)-xdn(w,d));m.log[d]=Math.max(main(newer),main(older))+Math.max(xdn(newer,d),xdn(older,d))}
+  if(days.length){const d=days[days.length-1];m.xd=[d,Math.max(xdn(newer,d),xdn(older,d))]}else delete m.xd;
+  const xu=w=>w.x&&w.x.u||0;const A=xu(older)>xu(newer)?older.x:newer.x,B=A===newer.x?older.x:newer.x;if(!A||typeof A!=='object'){delete m.x;return}
+  const X=JSON.parse(JSON.stringify(A));
+  if(!X.off&&B&&typeof B==='object'&&!B.off&&B.a===X.a&&B.b===X.b){const pr=x=>(x.n||0)*605+(x.pos||x.a);if(pr(B)>pr(X)){X.pos=B.pos;X.n=B.n}
+    const dd=[A.d,B.d].filter(Array.isArray).sort((p,q)=>p[0]<q[0]?1:p[0]>q[0]?-1:(q[1]||0)-(p[1]||0))[0];if(dd)X.d=dd.slice()}
+  m.x=X}
+function wirdOkTwo(d){const I=Number.isInteger,pg=v=>I(v)&&v>=1&&v<=604,D=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v),N=v=>v==null||typeof v==='number';
+  const x=d.x;if(x!=null){if(typeof x!=='object'||Array.isArray(x)||!N(x.u))return false;
+    if(!x.off&&(!pg(x.a)||!pg(x.b)||x.a>x.b||!I(x.per)||x.per<1||x.per>604||(x.pos!=null&&!(pg(x.pos)&&x.pos>=x.a&&x.pos<=x.b))||(x.n!=null&&!(I(x.n)&&x.n>=0))||(x.nm!=null&&(typeof x.nm!=='string'||x.nm.length>40))
+      ||(x.d!=null&&!(Array.isArray(x.d)&&x.d.length>=2&&x.d.length<=5&&D(x.d[0])&&I(x.d[1])&&x.d[1]>=0&&x.d.slice(2,4).every(pg)))))return false}
+  if(d.cov!=null){if(!Array.isArray(d.cov))return false;let e=0;for(const g of d.cov){if(!Array.isArray(g)||g.length!==2||!pg(g[0])||!pg(g[1])||g[0]>g[1]||g[0]<=e)return false;e=g[1]}}
+  if(d.xd!=null&&!(Array.isArray(d.xd)&&d.xd.length===2&&D(d.xd[0])&&I(d.xd[1])&&d.xd[1]>=0))return false;
+  return N(d.cr)}
+// the sheet that sets the second wird up, changes it or takes it away
+function xSheet(){const x=wx();const num=v=>{const s=String(v).trim().replace(/[٠-٩]/g,d=>AD.indexOf(d));return /^\d{1,3}$/.test(s)?parseInt(s,10):NaN};
+  let per=x?x.per:2;const CH=[1,2,3,5,10];
+  const ia=el('input',{id:'xa',inputmode:'numeric',autocomplete:'off',placeholder:'٥٨٢',value:x?ar(x.a):null}),ib=el('input',{id:'xb',inputmode:'numeric',autocomplete:'off',placeholder:'٦٠٤',value:x?ar(x.b):null});
+  const ip=el('input',{id:'xp',inputmode:'numeric',autocomplete:'off',placeholder:'عدد آخر','aria-label':'عدد آخر من الصفحات',style:'width:6.5em',value:x&&!CH.includes(per)?ar(per):null});
+  const inm=el('input',{id:'xn',maxlength:'24',autocomplete:'off',placeholder:'مثل: جزء عمّ',value:x&&x.nm||null});
+  const hint=el('div',{class:'muted small','aria-live':'polite'});
+  const chips=el('div',{class:'chips',role:'group','aria-label':'المقدار اليومي'},CH.map(n=>el('button',{class:'chip',type:'button','data-n':n,'aria-pressed':String(per===n),onclick:()=>{per=n;ip.value='';paint()}},pagesN(n))),ip);
+  const read=()=>{const a=num(ia.value),b=num(ib.value);return {a,b,ok:a>=1&&b<=604&&a<=b}};
+  function paint(){for(const c of chips.querySelectorAll('.chip'))c.setAttribute('aria-pressed',String(!ip.value&&per===+c.dataset.n));const v=read();
+    hint.textContent=v.ok?(Q?Q.s[Q.p[v.a-1][0]-1][0]+' '+ar(Q.p[v.a-1][1])+' إلى آخر صفحة '+ar(v.b)+' · ':'')+pagesN(v.b-v.a+1):(ia.value.trim()&&ib.value.trim()?'اكتب رقمين من ١ إلى ٦٠٤، الأول لا يزيد على الثاني.':'')}
+  ia.addEventListener('input',paint);ib.addEventListener('input',paint);ip.addEventListener('input',()=>{const n=num(ip.value);if(n>=1)per=n;paint()});
+  const save=e=>{e.preventDefault();const v=read();if(!v.ok){toast('اكتب رقمي صفحتين من ١ إلى ٦٠٤، الأول لا يزيد على الثاني');return}
+    if(ip.value.trim()&&!(num(ip.value)>=1)){toast('اكتب المقدار اليومي عددًا من الصفحات');return}
+    if(per>v.b-v.a+1){toast('المقدار اليومي أكثر من صفحات هذا الورد ('+ar(v.b-v.a+1)+')');return}
+    xSave(v.a,v.b,per,inm.value.trim().slice(0,24));closeSheets();toast(x?'عُدّل وردك الثاني':'أُضيف وردك الثاني، يبدأ اليوم من صفحة '+ar(wx().pos));render()};
+  const s=sheet('الورد الثاني',el('form',{class:'stack xform',onsubmit:save},
+    el('p',{class:'muted small',style:'margin:0'},'مقدار ثانٍ تقرؤه كل يوم من صفحات تختارها، وختمتك ماضية على ترتيبها. ما تقرؤه هنا يُحسب من ختمتك؛ فإذا بلغته ختمتك تجاوزته.'),
+    el('div',{class:'pg'},el('label',{class:'field',for:'xa'},el('span',{class:'small muted'},'من صفحة'),ia),el('label',{class:'field',for:'xb'},el('span',{class:'small muted'},'إلى نهاية صفحة'),ib)),hint,
+    el('div',{class:'field'},el('span',{class:'small muted'},'المقدار اليومي'),chips),
+    el('label',{class:'field',for:'xn'},el('span',{class:'small muted'},'اسم قصير (إن شئت)'),inm),
+    x&&x.n?el('div',{class:'muted small'},'أتممت هذه الصفحات '+timesN(x.n)+'. إذا غيّرت الصفحات بدأ العدّ من جديد.'):null,
+    el('div',{class:'row'},el('button',{class:'btn primary',type:'submit'},x?'احفظ التعديل':'أضف الورد الثاني'),
+      x?el('button',{class:'btn quiet',type:'button',onclick:sure(()=>{xRemove();closeSheets();toast('أُزيل الورد الثاني، وما قرأته فيه باقٍ في ختمتك');render()},'يُزال الورد الثاني. المس مرة أخرى للتأكيد')},'أزل الورد الثاني'):null)));
+  paint();return s}
 // «موضعي»: the ayah the reader stopped at, W.at=[surah,ayah,day,stamp]; [0,0,day,stamp] is a marker taken away, so another device does not bring it back.
 // It counts only while its page lies in the coming wird (from the place, one day's worth).
 function wirdAt(){const z=S.wird.at;const per=wPer();if(!Q||!per||!Array.isArray(z)||!z[0])return null;const s=z[0],a=z[1];if(!Q.s[s-1]||!Q.s[s-1][1][a-1])return null;
-  const p=pageOfAyah(s,a);const pos=S.wird.pos||1;return p>=pos&&p<pos+per?{s,a,p,k:s+':'+a}:null}
+  const p=pageOfAyah(s,a);return wSegs(S.wird.pos||1,per).some(([f,t])=>p>=f&&p<=t)?{s,a,p,k:s+':'+a}:null}
 function wirdAtTidy(){const z=S.wird.at;if(z&&z[0]&&!wirdAt())delete S.wird.at}
 const wirdAtLabel=()=>{const m=wirdAt();return m?'تابع من '+ayRef(m):''};
 const wirdKhatmaToday=()=>{const W=S.wird;const t=today();return W.lastKhatma===t&&(W.pos||1)===1&&!!W.t0&&W.t0[0]===t&&W.t0[1]>1};
@@ -745,15 +850,16 @@ function importOld(surahNums){// already memorised surahs, split into ~page piec
 const view=()=>$('#view');
 let route='home';
 const TABS=['home','wird','hifz','library','find'];
-const readingRoute=()=>route.startsWith('r-')||route==='wird-read';// the routes that read: no tab bar, their own bottom bar
-function nav(){for(const a of document.querySelectorAll('.tabs a,.bar a.tb')){const n=a.dataset.n;const on=route===n||(n==='wird'&&(route==='wird-read'||route==='wird-topic'))||(n==='library'&&(route.startsWith('b-')||route.startsWith('r-')||['saved','review','notesdoc','log'].includes(route)));if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+const wrRoute=()=>route==='wird-read'||route==='wird-two';// the wird reader: the day's wird, or the second wird
+const readingRoute=()=>route.startsWith('r-')||wrRoute();// the routes that read: no tab bar, their own bottom bar
+function nav(){for(const a of document.querySelectorAll('.tabs a,.bar a.tb')){const n=a.dataset.n;const on=route===n||(n==='wird'&&(wrRoute()||route==='wird-topic'))||(n==='library'&&(route.startsWith('b-')||route.startsWith('r-')||['saved','review','notesdoc','log'].includes(route)));if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   document.body.classList.toggle('reading-route',readingRoute());
   // the five sections show the name; anything under them shows the way back, named after where it leads
   const up=upOf(route),brand=$('.brand'),back=$('.back');brand.hidden=!!up;back.hidden=!up;
   if(up){back.href='#'+up[0];back.querySelector('span').textContent=up[1];back.setAttribute('aria-label','رجوع إلى '+up[1])}
   const bar=$('.bar');bar.classList.remove('away');barLine()}
 function upOf(r){if(TABS.includes(r))return null;
-  if(r==='wird-read'||r==='wird-topic')return ['wird','الورد'];
+  if(r==='wird-read'||r==='wird-two'||r==='wird-topic')return ['wird','الورد'];
   if(r.startsWith('r-')){const m=BOOKS&&RIDX[r.slice(2)];return m?['b-'+m.b.key,m.b.title]:['library','الكتب']}
   if(r.startsWith('b-')||r==='saved')return ['library','الكتب'];
   if(r==='review'||r==='notesdoc'||r==='log')return ['saved','فوائدي'];
@@ -769,7 +875,7 @@ async function render(){
   if(route.startsWith('r-'))nav();// the way back names the book, known once the books are in
   if(route==='home')return renderHome();
   if(route==='wird')return renderWird();
-  if(route==='wird-read')return renderWirdRead();
+  if(wrRoute())return renderWirdRead();
   if(route==='wird-topic')return renderWirdTopic();
   if(route==='hifz')return renderHifz();
   if(route==='library')return renderLibrary();
@@ -786,13 +892,13 @@ async function render(){
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 // the place reached in a reading or in the day's wird is kept on this device, and the page reopens there
 let PLACE={};try{PLACE=JSON.parse(ls.get('aq-place')||'{}')||{}}catch(e){}
-const placeKey=()=>route.startsWith('r-')||route.startsWith('b-')||route==='find'?route:route==='wird-read'?'w:'+today():null;
+const placeKey=()=>route.startsWith('r-')||route.startsWith('b-')||route==='find'?route:route==='wird-read'?'w:'+today():route==='wird-two'?'w2:'+today():null;
 let placeT=null,placeHold=0;
 addEventListener('scroll',()=>{if(placeT)return;placeT=setTimeout(()=>{placeT=null;const k=placeKey();if(!k||Date.now()<placeHold||!$('article.reading,.wr-head,.bookhead,#q'))return;
   const y=Math.round(window.scrollY);if(y<400)delete PLACE[k];else PLACE[k]=[y,Date.now()];
   const ks=Object.keys(PLACE);if(ks.length>40)for(const x of ks.sort((a,b)=>PLACE[a][1]-PLACE[b][1]).slice(0,ks.length-40))delete PLACE[x];ls.set('aq-place',JSON.stringify(PLACE))},500)},{passive:true});
 function placeBack(){const k=placeKey();const z=k&&PLACE[k];if(!z)return;placeHold=Date.now()+1200;
-  requestAnimationFrame(()=>{if(placeKey()!==k)return;window.scrollTo(0,Math.min(z[0],document.documentElement.scrollHeight-innerHeight));if(/^(r-|w:)/.test(k))toast('تابعت من حيث توقفت')})}
+  requestAnimationFrame(()=>{if(placeKey()!==k)return;window.scrollTo(0,Math.min(z[0],document.documentElement.scrollHeight-innerHeight));if(/^(r-|w2?:)/.test(k))toast('تابعت من حيث توقفت')})}
 // left open overnight: a new day redraws the day's sheet (not a reading, and never under the reader's typing)
 const dayCheck=()=>{if(document.visibilityState==='visible'&&today()!==renderDay&&!typing()&&!route.startsWith('r-'))render()};
 document.addEventListener('visibilitychange',dayCheck);addEventListener('pageshow',dayCheck);
@@ -814,8 +920,14 @@ async function renderHome(){
   else if(w.left===0)sheet.append(el('div',{class:'task done'},el('div',{class:'k'},'ورد التلاوة'),el('div',{class:'what'},el('b',null,'أتممت ورد اليوم'),el('span',{class:'muted small'},'تبدأ غدًا من '+pageLabel(S.wird.pos||1))),el('div',{class:'acts'},wirdNextLink('btn quiet'),el('span',{class:'tick','aria-label':'تمّ'},icon('check')))));
   else{const op=Q?Q.s[Q.p[w.from-1][0]-1][1][Q.p[w.from-1][1]-1].split(' ').slice(0,6).join(' '):'';
     sheet.append(el('div',{class:'task'},el('div',{class:'k'},'ورد التلاوة'+(Q?' · الجزء '+ar(juzOfPage(w.from)):'')),
-      el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+ar(w.to-w.from+1)+' صفحة)'),op?el('div',{class:'opening'},op+' …'):null),
-      el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-read'},wirdAtLabel()||'اقرأ وردك'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.to-w.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');render()}},'قرأته'),el('a',{class:'btn quiet',href:'#wird'},'قرأت غير هذا'))))}
+      el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+ar(w.n)+' صفحة'+(w.segs.length>1?'، دون ما قرأته في وردك الثاني':'')+(w.to<604&&wNext(w.to+1)>604?'، وبها تتمّ ختمتك':'')+')'),op?el('div',{class:'opening'},op+' …'):null),
+      el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-read'},wirdAtLabel()||'اقرأ وردك'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.n);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');render()}},'قرأته'),el('a',{class:'btn quiet',href:'#wird'},'قرأت غير هذا'))))}
+  // the second wird, when there is one: its own pages and place
+  {const x2=w&&xToday();if(x2){
+    if(!x2.left)sheet.append(el('div',{class:'task done'},el('div',{class:'k'},xName(x2.x)),el('div',{class:'what'},el('b',null,'أتممت وردك الثاني اليوم'),el('span',{class:'muted small'},xNextLine(x2))),el('div',{class:'acts'},el('span',{class:'tick','aria-label':'تمّ'},icon('check')))));
+    else sheet.append(el('div',{class:'task'},el('div',{class:'k'},xName(x2.x)),
+      el('div',{class:'what'},el('b',null,'من '+pageLabel(x2.from)),el('span',{class:'muted small'},x2.n===1?'صفحة واحدة':'إلى نهاية صفحة '+ar(x2.to)+' ('+pagesN(x2.n)+')')),
+      el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-two'},'اقرأه'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;toast(xToast(xAdvance(x2.n)));render()}},'قرأته'))))}}
   // today's article: the topic read through the ayat of today's wird
   {const T=w&&curTopic();if(T||(w&&S.prefs.topic&&!TOP&&!last)){const r=wirdDayRange();const n=T&&Q&&r?topicAyat(T,r).length:null;
     sheet.append(el('div',{class:'task'},el('div',{class:'k'},'مقال اليوم'+(T?' · '+T.name:'')),
@@ -1098,10 +1210,13 @@ function applyPrefs(){const P=S.prefs||{};const r=document.documentElement.style
   const t=ls.get('aq-theme')||'';const de=document.documentElement;if(t){de.setAttribute('data-theme',t);themeSet=true}else if(themeSet){if(ORIG_THEME)de.setAttribute('data-theme',ORIG_THEME);else de.removeAttribute('data-theme');themeSet=false}
   const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();// the installed app's status bar follows the page
   for(const m of document.querySelectorAll('meta[name="theme-color"]')){if(!m.dataset.o)m.dataset.o=m.content;m.content=t&&bg?bg:m.dataset.o}}
-let sheetHist=false,sheetFrom=null,sheetBack=false;
+let sheetHist=false,sheetFrom=null,sheetBack=false,sheetAt='',sheetWant='';
+// a page asked for in the instant after a sheet closed is opened again once our own step back has landed
+let sheetT=0;addEventListener('hashchange',e=>{if(Date.now()-sheetT>1000)return;let nh='',oh='';try{nh=new URL(e.newURL).hash;oh=new URL(e.oldURL).hash}catch(x){return}
+  if(nh!==sheetAt)sheetWant=nh;else if(sheetWant&&oh===sheetWant){const w=sheetWant;sheetWant='';sheetT=0;setTimeout(()=>{location.hash=w},0)}});
 function dropSheets(){for(const s of document.querySelectorAll('.sheetx,.sheetbg'))s.remove();document.documentElement.classList.remove('sheet-open')}
 // nav: the page itself is changing, so the history entry of the sheet is left alone
-function closeSheets(nav){const had=!!$('.sheetx');dropSheets();if(sheetHist){sheetHist=false;if(nav!==true)try{sheetBack=true;history.back();setTimeout(()=>{sheetBack=false},800)}catch(e){sheetBack=false}}
+function closeSheets(nav){const had=!!$('.sheetx');dropSheets();if(sheetHist){sheetHist=false;if(nav!==true)try{sheetBack=true;sheetAt=location.hash;sheetWant='';sheetT=Date.now();history.back();setTimeout(()=>{sheetBack=false},800)}catch(e){sheetBack=false}}
   if(had&&nav!==true&&sheetFrom&&sheetFrom.isConnected)try{sheetFrom.focus({preventScroll:true})}catch(e){}sheetFrom=null}
 // the phone's back button closes an open sheet instead of leaving the page
 addEventListener('popstate',()=>{
@@ -1413,7 +1528,7 @@ function okDoc(k,d){const O=x=>x&&typeof x==='object'&&!Array.isArray(x),N=x=>x=
     for(const id in d.h||{})if(!Array.isArray(d.h[id])||!d.h[id].every(x=>Array.isArray(x)&&x.length>=4&&[0,1,2].every(i=>Number.isInteger(x[i]))))return false;
     for(const id in d.t||{})if(!Array.isArray(d.t[id])||!d.t[id].every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&Number.isInteger(x[1])))return false;
     for(const id in d.rv||{})if(!O(d.rv[id]))return false;return true}
-  if(k==='wird')return N(d.pos)&&N(d.per)&&N(d.days)&&N(d.khatmas)&&(d.log===undefined||O(d.log))&&(!d.pos||(d.pos>=1&&d.pos<=604))&&(d.at==null||(Array.isArray(d.at)&&d.at.length>=3&&d.at.length<=4&&Number.isInteger(d.at[0])&&d.at[0]>=0&&d.at[0]<=114&&Number.isInteger(d.at[1])&&d.at[1]>=0&&D(d.at[2])&&N(d.at[3])));
+  if(k==='wird')return N(d.pos)&&N(d.per)&&N(d.days)&&N(d.khatmas)&&(d.log===undefined||O(d.log))&&(!d.pos||(d.pos>=1&&d.pos<=604))&&(d.at==null||(Array.isArray(d.at)&&d.at.length>=3&&d.at.length<=4&&Number.isInteger(d.at[0])&&d.at[0]>=0&&d.at[0]<=114&&Number.isInteger(d.at[1])&&d.at[1]>=0&&D(d.at[2])&&N(d.at[3])))&&wirdOkTwo(d);
   if(k==='hifz')return (d.pieces===undefined||(Array.isArray(d.pieces)&&d.pieces.every(p=>O(p)&&typeof p.id==='string'&&D(p.due)&&Number.isInteger(p.step)&&p.step>=0&&p.step<7&&(p.weak==null||(O(p.weak)&&Object.keys(p.weak).every(a=>/^\d+:\d+$/.test(a)&&Number.isInteger(p.weak[a])&&p.weak[a]>0)))&&Array.isArray(p.segs)&&p.segs.length&&p.segs.every(g=>Array.isArray(g)&&g.length===3&&g.every(Number.isInteger)&&g[0]>=1&&g[0]<=114&&g[1]>=1&&g[2]>=g[1]))))&&(d.log===undefined||O(d.log))&&(d.cursor==null||(Array.isArray(d.cursor)&&d.cursor.length===2));
   return true}
 // a step that cannot be undone asks once more on the same button
@@ -1633,32 +1748,46 @@ async function renderWird(){const tok0=readTok;await Promise.all([loadQ().catch(
   const kids=[el('h1',null,'ورد التلاوة')];
   const planChips=el('div',{class:'chips'},WPLANS.map(([d,t,sub])=>el('button',{class:'chip',type:'button','aria-pressed':W.days===d?'true':'false',title:sub,onclick:()=>{const had=!!wPer();W.days=d;W.per=Math.ceil(604/d);if(!W.pos)W.pos=1;if(!W.start)W.start=today();touch('wird');if(had)toast('وردك الآن '+ar(W.per)+' صفحة يوميًا، من موضعك الحالي');renderWird()}},t,el('span',{class:'muted small'},' · '+sub))));
   if(!wPer()){kids.push(el('p',{class:'muted'},'اختر مدة الختمة. يُحسب وردك اليومي بصفحات مصحف المدينة (٦٠٤ صفحات)، وتبدأ كل يوم من حيث وقفت. إن فاتك يوم فلا دَين عليك؛ تكمل من موضعك.'),planChips);v.replaceChildren(...kids);return}
-  const w=wirdToday();const left=605-(W.pos||1);const end=dayStr(dayNum(today())+(w.left===0?Math.ceil(left/w.per):(left<=w.left?0:Math.ceil((left-w.left)/w.per))));
+  const w=wirdToday();const left=wUnread(W.pos||1,604);const end=dayStr(dayNum(today())+(w.left===0?Math.ceil(left/w.per):(left<=w.left?0:Math.ceil((left-w.left)/w.per))));
   const kh=wirdKhatmaToday();
   kids.push(el('div',{class:'sheet stack'},
     kh?khatmaNote():[el('div',{class:'muted small'},w.left===0?'أتممت ورد اليوم. موضعك الآن':'ورد اليوم'),
-    el('div',{class:'big'},w.left===0?pageLabel(W.pos||1):'ص '+ar(w.from)+' – '+ar(w.to))],
+    el('div',{class:'big'},w.left===0?pageLabel(W.pos||1):'ص '+(w.segs.length>1?segsLabel(w.segs):ar(w.from)+' – '+ar(w.to)))],
     w.left?el('div',{class:'muted'},pageLabel(w.from)+' · الجزء '+ar(juzOfPage(w.from))):null,
     w.left&&Q?el('div',{class:'opening'},Q.s[Q.p[w.from-1][0]-1][1][Q.p[w.from-1][1]-1].split(' ').slice(0,8).join(' ')+' …'):null,
-    w.left?topicLine({from:w.from,to:w.to}):null,
-    el('div',{class:'row'},w.left?null:wirdNextLink('btn'),el('a',{class:'btn'+(w.left?' primary':''),href:'#wird-read',onclick:()=>{if(!w.left)wrAhead=null}},w.left?wirdAtLabel()||'اقرأ وردك':'اقرأ ما قرأته اليوم'),topicBtn(),w.left?el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.to-w.from+1);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');renderWird()}},'قرأت ورد اليوم'):null),
+    w.left&&wirdGapNote(w)?el('div',{class:'muted small'},wirdGapNote(w)):null,
+    w.left?topicLine(w):null,
+    el('div',{class:'row'},w.left?null:wirdNextLink('btn'),el('a',{class:'btn'+(w.left?' primary':''),href:'#wird-read',onclick:()=>{if(!w.left)wrAhead=null}},w.left?wirdAtLabel()||'اقرأ وردك':'اقرأ ما قرأته اليوم'),topicBtn(),w.left?el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.n);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');renderWird()}},'قرأت ورد اليوم'):null),
     el('div',{class:'muted small'},'قرأت من مصحفك؟ اكتب آخر صفحة وصلت إليها.'),
     el('div',{class:'row'},
       el('form',{class:'row',onsubmit:e=>{e.preventDefault();const n=parseInt(String($('#wp').value).replace(/[٠-٩]/g,d=>AD.indexOf(d)),10);if(n>=1&&n<=604){const k=wirdSetPos(n+1);toast(k==='khatma'?'ختمت القرآن، تقبّل الله منك':k==='read'?'تقبّل الله منك. تبدأ بعدها من صفحة '+ar(n===604?1:n+1):'نقلنا موضعك إلى صفحة '+ar(n===604?1:n+1));renderWird()}else toast('اكتب رقم صفحة من ١ إلى ٦٠٤')}},
-        el('label',{for:'wp',class:'muted small'},'وقفت عند نهاية صفحة'),el('input',{id:'wp',inputmode:'numeric',style:'width:5.5em;min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:var(--surface)',placeholder:ar(Math.min(604,(W.pos||1)+w.per-1))}),el('button',{class:'btn',type:'submit'},'سجّل')))));
+        el('label',{for:'wp',class:'muted small'},'وقفت عند نهاية صفحة'),el('input',{id:'wp',inputmode:'numeric',style:'width:5.5em;min-height:44px;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:var(--surface)',placeholder:ar(w.left&&w.n?w.to:Math.min(604,(W.pos||1)+w.per-1))}),el('button',{class:'btn',type:'submit'},'سجّل')))));
+  // the second wird: its own card under the day's wird
+  const x2=xToday();
+  if(x2){const x=x2.x;kids.push(el('div',{class:'sheet stack',id:'two',style:'margin-top:14px'},
+    el('div',{class:'muted small'},xName(x)+(x2.left?'':' · أتممته اليوم. موضعك فيه الآن')),
+    el('div',{class:'big'},x2.left?'ص '+segsLabel([[x2.from,x2.to]]):pageLabel(x2.pos)),
+    x2.left?el('div',{class:'muted'},pageLabel(x2.from)+' · الجزء '+ar(juzOfPage(x2.from))):x2.ended?el('div',{class:'muted'},xNextLine(x2)):null,
+    el('div',{class:'muted small'},'من صفحة '+ar(x.a)+' إلى '+ar(x.b)+' · '+pagesN(x.per)+' كل يوم'+(x.n?' · أتممته '+timesN(x.n):'')),
+    el('div',{class:'row'},x2.left?[el('a',{class:'btn primary',href:'#wird-two'},'اقرأ الورد الثاني'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;toast(xToast(xAdvance(x2.n)));renderWird()}},'قرأته')]:el('a',{class:'btn',href:'#wird-two'},'اقرأ ما قرأته اليوم'),
+      el('button',{class:'btn quiet',type:'button',onclick:()=>xSheet()},'عدّله'))))}
   const facts=el('div',{class:'facts',style:'margin-top:18px'},
     el('div',null,el('b',null,ar(w.per)+' صفحة'),el('span',null,'وردك اليومي · ',el('button',{class:'linkish',type:'button',onclick:()=>{const m=$('#plan');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})}},'غيّر'))),
-    el('div',null,el('b',null,ar(Math.round(100*((W.pos||1)-1)/604))+'٪'),el('span',null,'من الختمة الحالية')),
+    el('div',null,el('b',null,ar(Math.round(100*(604-left)/604))+'٪'),el('span',null,'من الختمة الحالية')),
+    left<605-(W.pos||1)?el('div',null,el('b',null,pagesN(605-(W.pos||1)-left)),el('span',null,'قرأتها في الورد الثاني، تتجاوزها ختمتك')):null,
     el('div',null,el('b',null,fmtDate(end)),el('span',null,'تختم بإذن الله نحو')),
     W.khatmas?el('div',null,el('b',null,ar(W.khatmas)),el('span',null,W.khatmas===1?'ختمة أتممتها':'ختمات أتممتها')):null);
   kids.push(facts);
   kids.push(el('section',{class:'stack',id:'plan',style:'margin-top:26px'},el('h2',null,'مدة الختمة'),el('p',{class:'muted small',style:'margin:0'},'غيّرها متى شئت؛ تكمل من موضعك ويتغيّر مقدار وردك اليومي فقط.'),planChips));
+  if(!x2)kids.push(el('section',{class:'stack',style:'margin-top:26px'},el('h2',null,'ورد ثانٍ'),
+    el('p',{class:'muted small',style:'margin:0'},'تقرأ ختمتك من أول المصحف، ولك قراءة أخرى من موضع آخر، كجزء تحفظه؟ أضف وردًا ثانيًا من صفحة إلى صفحة، بمقدار يومي يخصّه. ما تقرؤه فيه يُحسب من ختمتك؛ فإذا بلغته ختمتك تجاوزته.'),
+    el('div',null,el('button',{class:'btn',type:'button',onclick:()=>xSheet()},'أضف وردًا ثانيًا'))));
   if(TOP)kids.push(el('section',{class:'stack',style:'margin-top:26px'},el('h2',null,'موضوع تتدبّره في وردك'),topicPicker(()=>renderWird())));
   // last 7 days, quiet
   const t=dayNum(today());const days=[];let mx=w.per;for(let i=6;i>=0;i--){const d=dayStr(t-i);const n=(W.log&&W.log[d])||0;mx=Math.max(mx,n);days.push([d,n])}
   kids.push(el('div',{style:'margin-top:22px'},el('h3',null,'آخر سبعة أيام'),el('div',{class:'wk','aria-label':'صفحات كل يوم'},days.map(([d,n])=>el('div',{title:ar(n)+' صفحة'},el('i',{class:n?'':'z',style:'height:'+(n?Math.max(6,48*n/mx):2)+'px'}),new Intl.DateTimeFormat('ar',{weekday:'narrow'}).format(new Date(d+'T12:00:00')))))));
   kids.push(el('details',{class:'more',style:'margin-top:22px'},el('summary',null,'ابدأ ختمة جديدة أو ألغِ الخطة'),el('div',{class:'stack',style:'padding:10px 0'},
-    el('div',{class:'row'},el('button',{class:'btn',onclick:sure(()=>{W.pos=1;W.rs=Date.now();touch('wird');renderWird()})},'ابدأ ختمة جديدة من الفاتحة'),el('button',{class:'btn quiet',onclick:sure(()=>{setDoc('wird',{rs:Date.now()});touch('wird');renderWird()})},'إلغاء الخطة')))));
+    el('div',{class:'row'},el('button',{class:'btn',onclick:sure(()=>{W.pos=1;W.rs=Date.now();if(W.cov||W.x){delete W.cov;W.cr=W.rs}touch('wird');renderWird()})},'ابدأ ختمة جديدة من الفاتحة'),el('button',{class:'btn quiet',onclick:sure(()=>{setDoc('wird',Object.assign({rs:Date.now()},W.x?{x:{off:1,u:Date.now()}}:{}));touch('wird');renderWird()})},'إلغاء الخطة')))));
   kids.push(el('p',{class:'muted small',style:'margin-top:18px'},'من آداب التلاوة في التبيان: ',el('a',{href:'#find',onclick:()=>{}},'ابحث عن «الترتيل» أو «التدبر»'),'.'));
   v.replaceChildren(...kids)}
 
@@ -1681,12 +1810,14 @@ function pageOfAyah(s,a){let lo=1,hi=604;while(lo<hi){const m=(lo+hi+1)>>1;const
 function juzOfAyah(s,a){let j=1;for(let i=0;i<30;i++){const [js,ja]=Q.j[i];if(cmpA(js,ja,s,a)<=0)j=i+1}return j}
 const inPages=(x,from,to)=>cmpA(x.s,x.a,...Q.p[from-1])>=0&&cmpA(x.s,x.a,...pageEnd(to))<0;
 // the pages the reader shows: what is left of today's wird, or what was read today once it is done
-function wirdRange(){const w=wirdToday();if(!w)return null;if(w.left>0)return {from:w.from,to:w.to,done:false};
-  let to=(S.wird.pos||1)-1;if(to<1)to=604;const f0=dayFrom();return {from:f0&&f0<=to?f0:Math.max(1,to-Math.max(1,w.doneToday)+1),to,done:true}}
+function wirdRange(){const w=wirdToday();if(!w)return null;if(w.left>0&&w.n)return mkR(w.segs,{done:false});
+  const sg=daySegs();if(sg)return mkR(sg,{done:true});
+  let to=(S.wird.pos||1)-1;if(to<1)to=604;const f0=dayFrom();return mkR([[f0&&f0<=to?f0:Math.max(1,to-Math.max(1,w.doneToday)+1),to]],{done:true})}
 const dayFrom=()=>{const z=S.wird.t0;return z&&z[0]===today()?z[1]:0};
 // the whole day's pages, read or not: the topic article is built from these
-function wirdDayRange(){const r=wirdRange();if(!r||r.done)return r;const f0=dayFrom();return f0&&f0<r.from?{from:f0,to:r.to,done:false}:r}
-function topicAyat(T,r){return T?(TOP.ayat[T.id]||[]).filter(x=>inPages(x,r.from,r.to)):[]}
+function wirdDayRange(){const r=wirdRange();if(!r||r.done)return r;const sg=daySegs();if(sg)return mkR(segJoin(sg.concat(r.segs)),{done:false});
+  const f0=dayFrom();return f0&&f0<r.from?mkR(segJoin(wSegs(f0,605,r.from-1).concat(r.segs)),{done:false}):r}
+function topicAyat(T,r){return T?(TOP.ayat[T.id]||[]).filter(x=>rSegs(r).some(([f,t])=>inPages(x,f,t))):[]}
 function upcomingAyat(T,r,n){const all=TOP.ayat[T.id]||[];const end=pageEnd(r.to);const after=all.filter(x=>cmpA(x.s,x.a,...end)>=0);return after.concat(all.filter(x=>!after.includes(x)&&!inPages(x,r.from,r.to))).slice(0,n)}
 const ayatN=n=>n===1?'آية واحدة':n===2?'آيتان':n<=10?ar(n)+' آيات':ar(n)+' آية';
 const ayRef=x=>Q.s[x.s-1][0]+' '+ar(x.a);
@@ -1805,7 +1936,7 @@ function topicPicker(changed){const P=S.prefs;const box=el('div',{class:'stack'}
       T?el('div',{class:'field'},el('span',{class:'small muted'},'يظهر عند الآية'),el('div',{class:'chips',role:'group','aria-label':'يظهر عند الآية'},['sa','ik','ta'].map(t=>el('button',{class:'chip',type:'button','aria-pressed':String(!off.includes(t)),onclick:()=>{const o=new Set(P.tafOff||[]);if(o.has(t))o.delete(t);else o.add(t);P.tafOff=[...o];if(!P.tafOff.length)delete P.tafOff;touch('prefs');draw();if(changed)changed()}},off.includes(t)?null:icon('check','sm'),TT[t]))),
         el('span',{class:'small muted'},'السعدي وابن كثير بنصّهما. «تأمّل» خاطرة مقترحة تعين على ربط الآية بحالك، وليست من كلام المفسّرين.')):null].filter(Boolean))};
   draw();return box}
-function topicSheet(){const s=sheet('موضوعك في الورد',topicPicker(()=>{if(route==='wird-read')wirdQuietRefresh(true);else if(route==='wird-topic')renderWirdTopic();const T=curTopic();const old=s.querySelector('.schol');const nb=T&&scholarsBox(T);if(old)old.remove();if(nb)s.firstChild.append(nb)}));
+function topicSheet(){const s=sheet('موضوعك في الورد',topicPicker(()=>{if(wrRoute())wirdQuietRefresh(true);else if(route==='wird-topic')renderWirdTopic();const T=curTopic();const old=s.querySelector('.schol');const nb=T&&scholarsBox(T);if(old)old.remove();if(nb)s.firstChild.append(nb)}));
   const T=curTopic();const nb=T&&scholarsBox(T);if(nb)s.firstChild.append(nb);return s}
 
 /* ---- today's article: the topic read through the ayat of today's wird, one after another ---- */
@@ -1817,7 +1948,7 @@ async function renderWirdTopic(){const v=view();const tok=readTok;const again=!!
   if(!r||!T||!TOP){v.replaceChildren(el('div',{class:'empty'},!r?'لم تضع خطة لوردك بعد.':'اختر موضوعًا لتقرأ مقاله من آيات وردك.',el('div',{style:'margin-top:12px'},!r?el('a',{class:'btn primary',href:'#wird'},'ضع خطة'):el('button',{class:'btn primary',type:'button',onclick:()=>topicSheet()},'اختر موضوعًا'))));return}
   let list=topicAyat(T,r);const inWird=list.length>0;if(!inWird)list=upcomingAyat(T,r,3);
   const on=tabsOn();const art=el('article',{class:'tart'});
-  art.append(el('header',{class:'wr-head'},el('div',{class:'k'},'مقال اليوم · '+(r.from===r.to?'صفحة '+ar(r.from):'صفحة '+ar(r.from)+' – '+ar(r.to))),
+  art.append(el('header',{class:'wr-head'},el('div',{class:'k'},'مقال اليوم · صفحة '+segsLabel(rSegs(r))),
     el('h1',null,inWird?T.name+' في ورد اليوم':T.name+': لا آيات عنه في ورد اليوم'),
     el('div',{class:'muted small'},inWird?ayatN(list.length)+' من وردك تتصل بالموضوع، مرتبة كما تقرؤها، وعند كل آية كلام المفسّرين فيها.':'هذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت.'),
     el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},'موضوعك: ',el('b',null,T.name),icon('back','sm flip'))));
@@ -1875,8 +2006,8 @@ let wrKeep=null;
 // wrAhead [day, first page, last page]: tomorrow's wird read early, on this visit only · wrCan: the range a marker may be set in · wrAnchor [selector, offset from the top of the screen]: what a redraw keeps in place
 let wrAhead=null,wrCan=null,wrAnchor=null;
 function wirdReadRange(){const r=wirdRange();const A=wrAhead;if(!r||!A)return r;const pos=S.wird.pos||1;
-  if(!r.done||A[0]!==today()||pos<A[1]||pos>A[2]){wrAhead=null;return r}return {from:pos,to:A[2],done:false,ahead:true}}
-function wirdNextLink(cls){return el('a',{class:cls,href:'#wird-read',onclick:e=>{const pos=S.wird.pos||1;const A=wrAhead;if(!A||A[0]!==today()||pos<A[1]||pos>A[2])wrAhead=[today(),pos,Math.min(604,pos+wPer()-1)];delete PLACE['w:'+today()];// a sitting stopped midway keeps its end
+  if(!r.done||A[0]!==today()||pos<A[1]||pos>A[2]){wrAhead=null;return r}const sg=wSegs(pos,605,A[2]);if(!sg.length){wrAhead=null;return r}return mkR(sg,{done:false,ahead:true})}
+function wirdNextLink(cls){return el('a',{class:cls,href:'#wird-read',onclick:e=>{const pos=S.wird.pos||1;const A=wrAhead;if(!A||A[0]!==today()||pos<A[1]||pos>A[2]){const sg=wSegs(pos,wPer());wrAhead=[today(),pos,sg.length?sg[sg.length-1][1]:pos]}delete PLACE['w:'+today()];// a sitting stopped midway keeps its end
   
   if(route==='wird-read'){e.preventDefault();window.scrollTo(0,0);renderWirdRead()}}},wirdKhatmaToday()?'ابدأ الختمة التالية':'اقرأ ورد الغد الآن')}
 function khatmaNote(){const W=S.wird;let d=W.lastKhatma;try{d=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(new Date(W.lastKhatma+'T12:00:00'))}catch(e){}
@@ -1887,7 +2018,7 @@ function wirdPaintAt(){for(const x of document.querySelectorAll('.mushaf .ay.her
   const m=wrCan&&wirdAt();const sp=m&&$('.mushaf .ay[data-k="'+m.k+'"]');if(sp){sp.classList.add('here');sp.append(el('span',{class:'herem'},'موضعي'))}}
 function wirdMark(s,a){const m=wirdAt();const off=!!m&&m.s===s&&m.a===a;S.wird.at=off?[0,0,today(),Date.now()]:[s,a,today(),Date.now()];touch('wird');wirdPaintAt();
   toast(off?'أُزيلت علامة موضعك':'موضعك: '+Q.s[s-1][0]+' '+ar(a))}
-function wirdMarkBtn(x){if(route!=='wird-read'||!wrCan||!inPages(x,wrCan.from,wrCan.to))return null;const m=wirdAt();const on=!!m&&m.s===x.s&&m.a===x.a;
+function wirdMarkBtn(x){if(route!=='wird-read'||!wrCan||!rSegs(wrCan).some(([f,t])=>inPages(x,f,t)))return null;const m=wirdAt();const on=!!m&&m.s===x.s&&m.a===x.a;
   return el('div',{class:'row',style:'margin-block:-8px'},el('button',{class:'btn quiet',type:'button',onclick:()=>{closeSheets();wirdMark(x.s,x.a)}},on?'أزل علامة موضعي':'وقفت هنا · اجعلها موضعي'))}
 // a tap on an ordinary ayah sets the marker; a drag, a long press or a selection is not a tap
 function wirdTaps(box){let dn=null;box.addEventListener('pointerdown',e=>{const sel=getSelection();dn=[e.clientX,e.clientY,Date.now(),!!sel&&!sel.isCollapsed]});
@@ -1896,35 +2027,43 @@ function wirdTaps(box){let dn=null;box.addEventListener('pointerdown',e=>{const 
     const [s,a]=sp.dataset.k.split(':').map(Number);wirdMark(s,a)})}
 const pagesN=n=>cnt(n,'صفحة واحدة','صفحتان','صفحات','صفحة');
 // "I stopped here": the pages read in this sitting are recorded, and the reader shows what is left
-function wirdStop(r,p){const n=p-r.from+1,left=r.to-p;const nx=$('.mp[data-p="'+(p+1)+'"]');const off=nx?nx.getBoundingClientRect().top:0;wirdAdvance(n);
-  toast('سُجّلت '+pagesN(n)+'، '+(left===1?'بقيت صفحة واحدة':left===2?'بقيت صفحتان':'بقي '+ar(left))+' من '+(r.ahead?'ورد الغد':'ورد اليوم'));
-  wrAnchor=['.mp[data-p="'+(p+1)+'"]',off];wirdQuietRefresh(true)}
+function wirdStop(r,p,n){const left=r.n-n;let q=p+1;r.segs.forEach((g,i)=>{if(g[1]===p&&r.segs[i+1])q=r.segs[i+1][0]});const nx=$('.mp[data-p="'+q+'"]');const off=nx?nx.getBoundingClientRect().top:0;
+  const res=r.two?xAdvance(n):{khatma:wirdAdvance(n)};
+  toast(res.khatma?'ختمت القرآن، تقبّل الله منك':'سُجّلت '+pagesN(n)+'، '+(left===1?'بقيت صفحة واحدة':left===2?'بقيت صفحتان':'بقي '+ar(left))+' من '+(r.two?'وردك الثاني':r.ahead?'ورد الغد':'ورد اليوم'));
+  wrAnchor=['.mp[data-p="'+q+'"]',off];wirdQuietRefresh(true)}
 function wirdQuietRefresh(keep){if($('.sheetx')&&!keep)return;wrKeep=window.scrollY;renderWirdRead()}
 async function renderWirdRead(){const v=view();const tok=readTok;if(wrKeep==null)v.replaceChildren(el('div',{class:'empty'},'جارٍ تحميل نص المصحف…'));
   try{await loadQ()}catch(e){v.replaceChildren(el('div',{class:'empty'},'تعذّر تحميل نص المصحف.'));return}
   await loadTopics();if(tok!==readTok)return;
-  const r=wirdReadRange();wrCan=r&&!r.done?r:null;
-  if(!r){wrKeep=null;v.replaceChildren(el('div',{class:'empty'},'لم تضع خطة لوردك بعد.',el('div',{style:'margin-top:12px'},el('a',{class:'btn primary',href:'#wird'},'ضع خطة'))));return}
+  const two=route==='wird-two';const r=two?xRange():wirdReadRange();wrCan=r&&!r.done&&!two?r:null;
+  if(!r){wrKeep=null;const none=two&&wPer();v.replaceChildren(el('div',{class:'empty'},none?'ليس لك ورد ثانٍ الآن.':'لم تضع خطة لوردك بعد.',el('div',{style:'margin-top:12px'},el('a',{class:'btn primary',href:'#wird'},none?'إلى صفحة الورد':'ضع خطة'))));const b=$('.abar');if(b)b.remove();return}
+  const X=two?xToday():null;const gap=wirdGapNote(r);
   const T=curTopic();const list=topicAyat(T,r);const tagged=new Map(list.map(x=>[x.k,x]));const open=x=>ayahSheet(x,list);
   const [fs,fa]=Q.p[r.from-1];const le=pageEnd(r.to);const ls_=le[0]>114?[114,6]:(le[1]>1?[le[0],le[1]-1]:[le[0]-1,Q.s[le[0]-2][1].length]);
   const head=el('header',{class:'wr-head'},
-    el('div',{class:'k'},(r.ahead?'ورد الغد · تقرؤه اليوم':r.done?'ورد اليوم · أتممته':'ورد اليوم')+' · الجزء '+ar(juzOfPage(r.from))),
-    el('h1',null,r.from===r.to?'صفحة '+ar(r.from):'من صفحة '+ar(r.from)+' إلى '+ar(r.to)),
-    el('div',{class:'muted small'},Q.s[fs-1][0]+' '+ar(fa)+' – '+Q.s[ls_[0]-1][0]+' '+ar(ls_[1])+' · '+cnt(r.to-r.from+1,'صفحة واحدة','صفحتان','صفحات','صفحة')),
+    el('div',{class:'k'},(two?xName(X.x)+(r.done?' · أتممته اليوم':''):r.ahead?'ورد الغد · تقرؤه اليوم':r.done?'ورد اليوم · أتممته':'ورد اليوم')+' · الجزء '+ar(juzOfPage(r.from))),
+    el('h1',null,r.segs.length>1?'صفحة '+segsLabel(r.segs):r.from===r.to?'صفحة '+ar(r.from):'من صفحة '+ar(r.from)+' إلى '+ar(r.to)),
+    el('div',{class:'muted small'},Q.s[fs-1][0]+' '+ar(fa)+' – '+Q.s[ls_[0]-1][0]+' '+ar(ls_[1])+' · '+cnt(r.n,'صفحة واحدة','صفحتان','صفحات','صفحة')),
+    gap?el('div',{class:'muted small'},gap):null,
     TOP?el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},T?['موضوعك: ',el('b',null,T.name)]:'اختر موضوعًا تتدبّره في وردك',icon('back','sm flip')):null);
   const kids=[head];
   if(T){const card=el('div',{class:'tcard'});
-    if(list.length){card.append(el('div',{class:'lead'},(r.ahead?'في ورد الغد عن ':'في وردك اليوم عن ')+T.name+': '+ayatN(list.length)),el('div',{class:'muted small'},'معلّمة في النص. المس الآية لتقرأ تفسيرها، أو اقرأها كلها في مقال واحد.'),
+    if(list.length){card.append(el('div',{class:'lead'},(two?'في وردك الثاني عن ':r.ahead?'في ورد الغد عن ':'في وردك اليوم عن ')+T.name+': '+ayatN(list.length)),el('div',{class:'muted small'},'معلّمة في النص. المس الآية لتقرأ تفسيرها، أو اقرأها كلها في مقال واحد.'),
       el('div',{class:'chips'},list.map(x=>el('button',{class:'chip',type:'button',onclick:()=>{const m=document.querySelector('.ay[data-k="'+x.k+'"]');if(m){jumpTo(m);flash(m)}}},ayRef(x)))),
-      r.ahead?null:el('a',{class:'btn primary',href:'#wird-topic',style:'margin-top:12px'},'اقرأ مقال اليوم عن '+T.name))}
-    else{const up=upcomingAyat(T,r,3);card.append(el('div',{class:'lead'},'لا آيات في '+(r.ahead?'ورد الغد':'ورد اليوم')+' عن '+T.name),el('div',{class:'muted small'},up.length?'اقرأ وردك بقلب حاضر. وهذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت:':'اقرأ وردك بقلب حاضر.'),
+      r.ahead||two?null:el('a',{class:'btn primary',href:'#wird-topic',style:'margin-top:12px'},'اقرأ مقال اليوم عن '+T.name))}
+    else{const up=two?[]:upcomingAyat(T,r,3);card.append(el('div',{class:'lead'},'لا آيات في '+(two?'وردك الثاني اليوم':r.ahead?'ورد الغد':'ورد اليوم')+' عن '+T.name),el('div',{class:'muted small'},up.length?'اقرأ وردك بقلب حاضر. وهذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت:':'اقرأ وردك بقلب حاضر.'),
       up.length?el('div',{class:'chips'},up.map(x=>el('button',{class:'chip',type:'button',onclick:()=>ayahSheet(x,up)},ayRef(x),el('span',{class:'muted small'},' · ص '+ar(pageOfAyah(x.s,x.a)))))):null)}
     kids.push(card)}
-  const pages=el('div',{class:'mushaf'+(r.done?'':' mk')});
-  for(let p=r.from;p<=r.to;p++)pages.append(mushafPage(p,tagged,open,!r.done&&p<r.to?{ask:'تسجيل '+pagesN(p-r.from+1)+'؟ المس للتأكيد',fn:()=>wirdStop(r,p)}:null));
-  if(!r.done)wirdTaps(pages);kids.push(pages);
+  const pages=el('div',{class:'mushaf'+(wrCan?' mk':'')});
+  // pages the khatma passes over are named between the runs, never shown as pages to read
+  let k=0,prev=null;for(const [f,t] of r.segs){if(prev!=null)pages.append(el('div',{class:'wgap'},!r.done&&f>prev+1?(f===prev+2?'صفحة '+ar(prev+1)+' قرأتها':'الصفحات '+ar(prev+1)+' – '+ar(f-1)+' قرأتها')+' في وردك الثاني، فتتجاوزها ختمتك':null));
+    for(let p=f;p<=t;p++){const n=++k;pages.append(mushafPage(p,tagged,open,!r.done&&n<r.n?{ask:'تسجيل '+pagesN(n)+'؟ المس للتأكيد',fn:()=>wirdStop(r,p,n)}:null))}prev=t}
+  if(wrCan)wirdTaps(pages);kids.push(pages);
   // one end to the reading: the day's (or tomorrow's) «تمّت», or what comes after it
-  kids.push(el('div',{class:'wr-end'},r.done&&wirdKhatmaToday()?[khatmaNote(),wirdNextLink('btn')]:
+  kids.push(el('div',{class:'wr-end'},two?(r.done?[el('div',{class:'tick'},icon('check','sm'),'أتممت وردك الثاني اليوم، تقبّل الله منك'),el('div',{class:'muted small'},xNextLine(X)),wirdKhatmaToday()?el('div',{class:'muted small'},'وبه تمّت ختمتك، تقبّل الله منك.'):null]:
+     [el('button',{class:'btn primary',type:'button',onclick:()=>wirdDone(r)},icon('check'),'تمّت · قرأت الورد الثاني'),
+      el('div',{class:'muted small'},(r.n>1?'وقفت قبل آخره؟ المس «وقفت هنا» تحت آخر صفحة قرأتها. ':'')+'ما تقرؤه هنا يُحسب من ختمتك.')]):
+    r.done&&wirdKhatmaToday()?[khatmaNote(),wirdNextLink('btn')]:
     r.done?[el('div',{class:'tick'},icon('check','sm'),'أتممت ورد اليوم، تقبّل الله منك'),el('div',{class:'muted small'},'تبدأ غدًا من '+pageLabel(S.wird.pos||1)),wirdNextLink('btn')]:
     [el('button',{class:'btn primary',type:'button',onclick:()=>wirdDone(r)},icon('check'),r.ahead?'تمّت · قرأت ورد الغد':'تمّت · قرأت ورد اليوم'),
      r.ahead?el('div',{class:'muted small'},'يُسجَّل في قراءة اليوم، وتبدأ غدًا من حيث تقف.')
@@ -1940,10 +2079,10 @@ async function renderWirdRead(){const v=view();const tok=readTok;if(wrKeep==null
   wirdBar(r);wakeCheck();
   // the tafsir of today's ayat is fetched now, so it is there offline too
   for(const j of new Set(list.map(x=>juzOfAyah(x.s,x.a))))loadTaf(j)}
-function wirdDone(r){const e=$('.wr-end');const off=e?e.getBoundingClientRect().top:0;const f=wirdAdvance(r.to-r.from+1);wrAhead=null;toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');
+function wirdDone(r){const e=$('.wr-end');const off=e?e.getBoundingClientRect().top:0;if(r.two)toast(xToast(xAdvance(r.n)));else{const f=wirdAdvance(r.n);wrAhead=null;toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك')}
   wrAnchor=['.wr-end',off];wirdQuietRefresh(true)}
 function wirdBar(r){let bar=$('.abar');if(bar)bar.remove();
-  const done=r.done?el('span',{class:'tick',style:'padding-inline:8px'},icon('check'),'أتممته'):el('span',{class:'muted small',style:'padding-inline:8px;white-space:nowrap'},(r.ahead?'ورد الغد':'ورد اليوم')+' · '+pagesN(r.to-r.from+1));
+  const done=r.done?el('span',{class:'tick',style:'padding-inline:8px'},icon('check'),'أتممته'):el('span',{class:'muted small',style:'padding-inline:8px;white-space:nowrap'},(r.two?'الورد الثاني':r.ahead?'ورد الغد':'ورد اليوم')+' · '+pagesN(r.n));
   const T=curTopic();
   const tb=TOP?el('button',{class:'btn quiet',type:'button',style:'min-width:0;overflow:hidden','aria-label':'الموضوع','title':'الموضوع',onclick:()=>topicSheet()},el('span',{class:'tname'},T?T.name:'الموضوع')):null;
   const aa=el('button',{class:'btn quiet ib',type:'button','aria-label':'إعدادات القراءة',title:'إعدادات القراءة',onclick:()=>prefsSheet(false)},icon('type'));
@@ -2051,7 +2190,7 @@ if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||
   // a new version is looked for each time the app comes back to the front; once it takes over, the page reloads once (not while typing)
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
-  const swReload=()=>{if(document.visibilityState==='visible'&&(route.startsWith('r-')||route==='wird-read'||route==='wird-topic')){addEventListener('hashchange',swReload,{once:true});document.addEventListener('visibilitychange',swReload,{once:true});return}
+  const swReload=()=>{if(document.visibilityState==='visible'&&(route.startsWith('r-')||wrRoute()||route==='wird-topic')){addEventListener('hashchange',swReload,{once:true});document.addEventListener('visibilitychange',swReload,{once:true});return}
     if(typing()){document.addEventListener('focusout',()=>setTimeout(swReload,400),{once:true});return}
     let t=0;try{t=+sessionStorage.getItem('aq-sw-reload')||0}catch(e){}if(Date.now()-t<30000)return;
     try{sessionStorage.setItem('aq-sw-reload',String(Date.now()))}catch(e){return}location.reload()};
