@@ -24,6 +24,7 @@ https://ahmed-abou-emran.github.io/ahl-quran/
 - **فوائدي**: التظليل، الفوائد والملاحظات، المهم، للإعادة؛ و«فوائدي في صفحة واحدة» للنسخ أو الحفظ ملفًا؛ و«رحلتك» (القراءة والورد والحفظ في الأسبوع والشهر، وما قرأته بتاريخه).
 - **إعدادات القراءة (Aa)**: المظهر (تلقائي/ورقي/بنّي/داكن)، حجم الخط، تباعد الأسطر، عرض العمود، الأسانيد مختصرة أو كاملة، إبقاء الشاشة مضاءة. «↩ عُد إلى حيث كنت» بعد القفز إلى حاشية أو تظليل.
 - **نقل التقدّم**: حفظ نسخة في ملف وإضافة ما في ملف سابق (دون حذف).
+- **موضوعك في الورد**: الرزق والتوكل، الصبر والابتلاء، التوبة والذنوب، وقرّة أعين (الزواج، الأسرة، التربية). تُعلَّم آيات الموضوع في وردك، و«مقال اليوم» يجمعها مع تفسير السعدي وابن كثير بنصّهما، و«تأمّل» مقترح ليس من كلام المفسّرين، وقراءات من كتب العلماء (جامع العلوم والحكم، عدة الصابرين، تحفة المودود، رياض الصالحين، زاد المعاد).
 - **الورد**: مدة الختمة، ثم صفحات اليوم في مصحف المدينة من حيث وقفت. لا دَين على يوم فات.
 - **الحفظ**: الاتجاه والمقدار اليومي، ومراجعة على ١، ٣، ٧، ١٤، ٣٠، ٦٠، ١٢٠ يومًا (متقن / فيه تردد / نسيته)، وإضافة ما تحفظه من قبل.
 - **الحساب**: الدخول بالبريد ورمز من ستة أرقام (الحساب نفسه الذي في القطوف)، فيُحفظ التقدّم ويظهر على كل جهاز.
@@ -37,5 +38,6 @@ https://ahmed-abou-emran.github.io/ahl-quran/
 
 - `src/page.html` is the app page (also published as a private Claude artifact). `src/pwa_build.py <site dir> <repo dir>` wraps it into `index.html`, copies `data/`, writes `manifest.webmanifest`, icons and `sw.js` (content-hashed data cache).
 - `src/parse.py <shamela dir> <out>` turns saved Shamela reader pages (`raw/<bookId>/NNNN.html`) into `data/books.json` + `data/<book>.json`.
+- `src/build_topics.py` writes one topic (`src/topics/<id>.json`) into `data/topics.json` and adds its tafsir to `data/tafsir/`; `src/fetch_tafsir.py` and `src/fetch_shamela.py` fetch the sources.
 - `src/check.mjs <dir> [shots]`: headless Chrome at phone width over all routes; `RAW=1` serves a built repo as-is, `STEPSF=steps.json` runs scripted steps, `SBMOCK=<url>` points sync at a local mock.
 - Sync: Supabase table `progress(user_id, doc, data)` shared with Qutoof; this app's docs are `aq-reading`, `aq-wird`, `aq-hifz`, `aq-prefs`, each with a `u` timestamp, merged when two devices both changed a doc.

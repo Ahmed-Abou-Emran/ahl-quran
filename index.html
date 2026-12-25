@@ -476,9 +476,10 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .ay{border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .ay .an{color:var(--gold);font-size:.72em;padding:0 .08em;white-space:nowrap;text-decoration:none}
 .ay .rub{color:var(--gold)}
-.ay.tg{background:color-mix(in srgb,var(--gold-soft) 38%,transparent);border-radius:6px;cursor:pointer;padding:0 3px;text-decoration:underline 1px color-mix(in srgb,var(--gold) 45%,transparent);text-underline-offset:.55em;text-decoration-skip-ink:none;-webkit-tap-highlight-color:transparent}
+/* the tint is a band inside each line: a full box would cover the marks and tails of the lines around it */
+.ay.tg{--tg:color-mix(in srgb,var(--gold-soft) 60%,transparent);background:linear-gradient(transparent 26%,var(--tg) 26% 90%,transparent 90%);cursor:pointer;padding:0 3px;-webkit-tap-highlight-color:transparent}
 .ay.tg:focus-visible{outline:2px solid var(--accent)}
-@media (hover:hover){.ay.tg:hover{background:var(--gold-soft)}}
+@media (hover:hover){.ay.tg:hover{--tg:var(--gold-soft)}}
 .ay.flash{animation:ayflash 1.6s ease-out}
 @keyframes ayflash{0%,30%{background:var(--gold-soft);box-shadow:0 0 0 3px var(--gold-soft)}}
 @media (prefers-reduced-motion:reduce){.ay.flash{animation:none}}
@@ -525,6 +526,9 @@ html.sheet-open,html.sheet-open body{overflow:hidden}
 .tjump .chip{min-height:40px;padding:0 12px;font-size:.88rem}
 .tsec{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;scroll-margin-top:70px}
 .tsec h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:1.02rem}
+.tparts{gap:6px;margin-bottom:14px}
+.tparts .chip{padding:0 10px;font-size:.88rem}
+.tsec h2 .pt{font-weight:400;white-space:nowrap}
 .tsec h2 .no{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:50%;background:var(--gold-soft);font-size:.82rem}
 .tsub+.tsub{margin-top:26px}
 .tnote{background:color-mix(in srgb,var(--gold-soft) 22%,transparent);border-radius:var(--r2);padding:10px 14px 2px}
@@ -588,7 +592,7 @@ function icon(name,cls){const s=document.createElementNS(SVGNS,'svg');s.setAttri
   const u=document.createElementNS(SVGNS,'use');u.setAttribute('href','#i-'+name);s.append(u);return s}
 const AD='٠١٢٣٤٥٦٧٨٩';
 const ar=n=>String(n).replace(/\d/g,d=>AD[d]);
-const HAR=/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+const HAR=/[ؐ-ًؚ-ٰٟۖ-ۭـ\u08F0-\u08F2]/g;
 const norm=s=>s.replace(HAR,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
@@ -774,15 +778,25 @@ async function loadBooks(){if(BOOKS)return BOOKS;const r=await fetch('data/books
 const GRADE_NOTE={
   jami:'ويسوق ابن رجب أحيانًا أحاديث ضعيفة الإسناد عن قصد، في الترغيب والترهيب أو ليبيّن علّتها؛ فاقرأ حكم المحققَين في الحاشية قبل أن تنسب حديثًا إلى النبي ﷺ، ففي بعضها حكمٌ بأنه موضوع.',
   uddah:'وفي الكتاب أحاديث وآثار ضعيفة، وقليل منها حكم المحقق بأنه موضوع؛ فاقرأ حكمه في الحاشية قبل أن تنسب حديثًا إلى النبي ﷺ.',
+  riyad:'وأكثر أحاديثه صحيحة، وقليل منها ضعّفه المحقق؛ فاقرأ حكمه في الحاشية.',
+  zad:'وفي بعض أحاديثه ضعف بيّنه المحققون في الحواشي.',
   tuhfa:'وفي الكتاب أحاديث وآثار ضعيفة، وقليل منها حكم المحقق بأنه موضوع؛ فاقرأ حكمه في الحاشية قبل أن تنسب حديثًا إلى النبي ﷺ.'};
 const FABRICATED=['jami-1139ec3c','uddah-70051dfc','tuhfa-9de9a76c'];// readings holding a report the editor calls fabricated
 async function loadBody(key){if(BODY[key])return BODY[key];const r=await fetch('data/'+key+'.json');const a=await r.json();const m={};for(const x of a)m[x.id]=x;BODY[key]=m;return m}
 let QP=null;
 function loadQ(){if(Q)return Promise.resolve(Q);return QP||(QP=loadQ0().catch(e=>{QP=null;throw e}))}
-async function loadQ0(){const r=await fetch('data/quran.json');Q=await r.json();for(const x of Q.s)x[0]=x[0].replace(/\u0627\u0653/g,'\u0622').replace(/\u0671/g,'\u0627').replace(HAR,'');
+// Tanzil writes the mushaf's open tanween (before idgham and ikhfa) as tanween + a small meem, which only its own font joins; other fonts show a
+// stray meem. Here it becomes the open tanween itself, and before a ba (iqlab) one haraka + the small meem, as printed. The pause marks sit on the
+// word before them instead of standing alone after a space. qRaw goes back to the source's spelling (search rules), qCopy to plain tanween (other apps).
+const QT={'\u064B\u06ED':'\u08F0','\u064C\u06ED':'\u08F1','\u064D\u06E2':'\u08F2','\u064B\u06E2':'\u064E\u06E2','\u064C\u06E2':'\u064F\u06E2','\u064D\u06ED':'\u0650\u06ED'};
+const QTB=Object.fromEntries(Object.entries(QT).map(([a,b])=>[b,a]));
+const qShow=t=>t.replace(/[\u064B-\u064D][\u06E2\u06ED]/g,m=>QT[m]||m).replace(/ (?=[\u06D6-\u06DC])/g,'').replace(/ (?=\u06E9)/g,'\u00A0');
+const qRaw=t=>t.replace(/[\u08F0-\u08F2]|[\u064E\u064F]\u06E2|\u0650\u06ED/g,m=>QTB[m]);
+const qCopy=t=>t.replace(/[\u08F0-\u08F2]/g,m=>QTB[m][0]).replace(/\u00A0/g,' ');
+async function loadQ0(){const r=await fetch('data/quran.json');Q=await r.json();for(const x of Q.s)x[1]=x[1].map(qShow);for(const x of Q.s)x[0]=x[0].replace(/\u0627\u0653/g,'\u0622').replace(/\u0671/g,'\u0627').replace(HAR,'');
   Q.len=Q.s.map(s=>s[1].map(a=>a.replace(/\s+/g,'').length));return Q}
 const ORDER=['tibyan','ajurri','ibnkathir'];// the daily reading goes through these, in this order
-const SHORT={ajurri:'الآجري',tibyan:'النووي',ibnkathir:'ابن كثير',jami:'ابن رجب',uddah:'ابن القيم',tuhfa:'ابن القيم'};
+const SHORT={ajurri:'الآجري',tibyan:'النووي',ibnkathir:'ابن كثير',jami:'ابن رجب',uddah:'ابن القيم',tuhfa:'ابن القيم',riyad:'النووي',zad:'ابن القيم'};
 const topicShelf=()=>BOOKS.map(b=>b.key).filter(k=>!ORDER.includes(k));// books read by topic, from the wird
 const allKeys=()=>ORDER.concat(topicShelf());
 const bookOf=k=>BOOKS.find(b=>b.key===k);
@@ -1074,7 +1088,7 @@ async function renderHome(){
   else if(w.left===0)sheet.append(el('div',{class:'task done'},el('div',{class:'k'},'ورد التلاوة'),el('div',{class:'what'},el('b',null,'أتممت ورد اليوم'),el('span',{class:'muted small'},'تبدأ غدًا من '+pageLabel(S.wird.pos||1))),el('div',{class:'acts'},wirdNextLink('btn quiet'),el('span',{class:'tick','aria-label':'تمّ'},icon('check')))));
   else{const op=Q?Q.s[Q.p[w.from-1][0]-1][1][Q.p[w.from-1][1]-1].split(' ').slice(0,6).join(' '):'';
     sheet.append(el('div',{class:'task'},el('div',{class:'k'},'ورد التلاوة'+(Q?' · الجزء '+ar(juzOfPage(w.from)):'')),
-      el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+ar(w.n)+' صفحة'+(w.segs.length>1?'، دون ما قرأته في وردك الثاني':'')+(w.to<604&&wNext(w.to+1)>604?'، وبها تتمّ ختمتك':'')+')'),op?el('div',{class:'opening'},op+' …'):null),
+      el('div',{class:'what'},el('b',null,'من '+pageLabel(w.from)),el('span',{class:'muted small'},'إلى نهاية صفحة '+ar(w.to)+' ('+pagesN(w.n)+(w.segs.length>1?'، دون ما قرأته في وردك الثاني':'')+(w.to<604&&wNext(w.to+1)>604?'، وبها تتمّ ختمتك':'')+')'),op?el('div',{class:'opening'},op+' …'):null),
       el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-read'},wirdAtLabel()||'اقرأ وردك'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;const f=wirdAdvance(w.n);toast(f?'ختمت القرآن، تقبّل الله منك':'تقبّل الله منك');render()}},'قرأته'),el('a',{class:'btn quiet',href:'#wird'},'قرأت غير هذا'))))}
   // the second wird, when there is one: its own pages and place
   {const x2=w&&xToday();if(x2){
@@ -1084,7 +1098,7 @@ async function renderHome(){
       el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-two'},'اقرأه'),el('button',{class:'btn',onclick:e=>{e.currentTarget.disabled=true;toast(xToast(xAdvance(x2.n)));render()}},'قرأته'))))}}
   // today's article: the topic read through the ayat of today's wird
   {const T=w&&curTopic();if(T||(w&&S.prefs.topic&&!TOP&&!last)){const r=wirdDayRange();const n=T&&Q&&r?topicAyat(T,r).length:null;
-    sheet.append(el('div',{class:'task'},el('div',{class:'k'},'مقال اليوم'+(T?' · '+T.name:'')),
+    sheet.append(el('div',{class:'task'},el('div',{class:'k'},'مقال اليوم'+(T?' · '+topicName(T):'')),
       el('div',{class:'what'},el('b',null,n===0?'من الآيات القادمة في وردك':'موضوعك في ورد اليوم'),
         el('span',{class:'muted small'},n==null?'آيات الموضوع في وردك، وعند كل آية كلام المفسّرين.':n?ayatN(n)+' من وردك، وعند كل آية كلام المفسّرين.':'لا آيات عنه في ورد اليوم؛ هذه أقربها مما يأتي.')),
       el('div',{class:'acts'},el('a',{class:'btn primary',href:'#wird-topic'},'اقرأ المقال'))))}}
@@ -1720,7 +1734,7 @@ const QR=[
 // nouns the mushaf writes with an open ta in places (رحمت الله)
 const QTA=/^[وفبل]{0,2}(?:رحمت|نعمت|سنت|امرات|لعنت|معصيت|شجرت|قرت|فطرت|بقيت|ابنت|مرضات)$/;
 const qfold=s=>norm(s).replace(/ءو/g,'وو').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
-function qWord(w){const dag=w.indexOf('\u0670')>=0;for(const [re,to] of QR)w=w.replace(re,to);
+function qWord(w){w=qRaw(w);const dag=w.indexOf('\u0670')>=0;for(const [re,to] of QR)w=w.replace(re,to);
   w=qfold(w.replace(/\u0670/g,'ا'));if(!dag&&QTA.test(w))w=w.slice(0,-1)+'ه';
   return w.replace(/وا$/,'و')}
 // what the reader typed, in the same form; the few words written today without their alif are given it back
@@ -1801,9 +1815,9 @@ async function qSheet(s,a){const t=Q.s[s-1][1][a-1].replace(/^\u06DE\s*/,'');con
   const step=(d,label)=>{let s2=s,a2=a+d;if(a2<1){s2--;a2=s2>=1?Q.s[s2-1][1].length:0}else if(a2>n){s2++;a2=1}const ok=s2>=1&&s2<=114;
     return el('button',{class:'btn quiet',type:'button',disabled:!ok,onclick:()=>qSheet(s2,a2)},label)};
   const taf=el('div',{class:'stack',style:'gap:6px',hidden:true});
-  const sh=sheet(ayRef(x),el('div',{class:'aytext'},t,' ',el('span',{class:'an'},'﴿'+ar(a)+'﴾')),
+  const sh=sheet(ayRef(x),el('div',{class:'aytext'},t,'\u00a0',el('span',{class:'an'},'﴿'+ar(a)+'﴾')),
     el('div',{class:'muted small'},'سورة '+Q.s[s-1][0]+' · الآية '+ar(a)+' من '+ar(n)+' · ص '+ar(pageOfAyah(s,a))+' من المصحف · الجزء '+ar(juzOfAyah(s,a))),taf,
-    el('div',{class:'row',style:'justify-content:space-between;flex-wrap:nowrap'},step(-1,'→ السابقة'),el('button',{class:'btn quiet',type:'button',onclick:()=>copyText('﴿'+t+'﴾ ['+Q.s[s-1][0]+': '+ar(a)+']')},'انسخ'),step(1,'التالية ←')));
+    el('div',{class:'row',style:'justify-content:space-between;flex-wrap:nowrap'},step(-1,'→ السابقة'),el('button',{class:'btn quiet',type:'button',onclick:()=>copyText('﴿'+qCopy(t)+'﴾ ['+Q.s[s-1][0]+': '+ar(a)+']')},'انسخ'),step(1,'التالية ←')));
   sh.classList.add('tsheet');
   const tp=await loadTopics();if(!tp||!sh.isConnected)return;const ts=tp.topics.filter(T=>(tp.ayat[T.id]||[]).some(y=>y.k===x.k));
   if(ts.length){taf.hidden=false;taf.append(el('button',{class:'btn',type:'button',onclick:()=>qTafsir(x)},'اقرأ تفسيرها'),el('div',{class:'muted small'},'من آيات '+(ts.length>1?'المواضيع: ':'موضوع: ')+ts.map(T=>T.name).join('، ')))}}
@@ -1948,16 +1962,22 @@ async function renderWird(){const tok0=readTok;await Promise.all([loadQ().catch(
 /* ============ wird reader + topics ============
    The day's wird as mushaf pages. A topic the reader is living through (S.prefs.topic) marks its ayat in the text;
    tapping one opens what the scholars said on it, side by side: السعدي and ابن كثير verbatim, and a suggested reflection clearly set apart.
-   data/topics.json {topics:[{id,name,desc}], ayat:{id:[["s:a","reflection"],…]}} and data/tafsir/<juz>.json {"s:a":{sa,ik}} load lazily;
+   data/topics.json {topics:[{id,name,desc,parts?:[["z","name"],…]}], ayat:{id:[["s:a","reflection","zt"?],…]}} and data/tafsir/<juz>.json {"s:a":{sa,ik}} load lazily;
+   In a topic with parts the reader may keep to one (S.prefs.topicPart, absent = all); an ayah lists its parts' letters, the main one first.
    a value "@s:a" points to the ayah whose text covers this one. Without topics.json the reader is just the mushaf. */
 let TOP=null,TOPP=null;const TAF={};
 async function loadTopics(){if(TOP)return TOP;if(TOPP)return TOPP;
   TOPP=(async()=>{try{const r=await fetch('data/topics.json');if(!r.ok)return null;const t=await r.json();if(!t||!Array.isArray(t.topics)||!t.topics.length)return null;
     t.by={};for(const x of t.topics)t.by[x.id]=x;const ay={};
-    for(const x of t.topics)ay[x.id]=((t.ayat||{})[x.id]||[]).map(([k,n])=>{const [s,a]=String(k).split(':').map(Number);return {k:s+':'+a,s,a,n:(n||'').trim()}}).filter(x=>x.s>=1&&x.s<=114&&x.a>=1).sort((x,y)=>x.s-y.s||x.a-y.a);
+    for(const x of t.topics)ay[x.id]=((t.ayat||{})[x.id]||[]).map(([k,n,p])=>{const [s,a]=String(k).split(':').map(Number);return {k:s+':'+a,s,a,n:(n||'').trim(),p:p||''}}).filter(x=>x.s>=1&&x.s<=114&&x.a>=1).sort((x,y)=>x.s-y.s||x.a-y.a);
     t.ayat=ay;TOP=t;return t}catch(e){return null}finally{TOPP=null}})();
   return TOPP}
 const curTopic=()=>TOP&&TOP.by[S.prefs.topic]||null;
+// the part chosen [letter, name]; none, or one this topic does not have, means the whole topic
+const curPart=T=>T&&(T.parts||[]).find(p=>p[0]===S.prefs.topicPart)||null;
+const inPart=(x,p)=>!p||(x.p||'').includes(p[0]);
+// the topic as named on screen; beside an ayah the part is named only when the ayah is in it
+const topicName=(T,x)=>{const p=curPart(T);return T.name+(p&&(!x||inPart(x,p))?' · '+p[1]:'')};
 const cmpA=(s1,a1,s2,a2)=>s1-s2||a1-a2;
 const pageEnd=p=>p<604?Q.p[p]:[115,1];// first ayah after page p
 function pageOfAyah(s,a){let lo=1,hi=604;while(lo<hi){const m=(lo+hi+1)>>1;const [ps,pa]=Q.p[m-1];if(cmpA(ps,pa,s,a)<=0)lo=m;else hi=m-1}return lo}
@@ -1971,13 +1991,13 @@ const dayFrom=()=>{const z=S.wird.t0;return z&&z[0]===today()?z[1]:0};
 // the whole day's pages, read or not: the topic article is built from these
 function wirdDayRange(){const r=wirdRange();if(!r||r.done)return r;const sg=daySegs();if(sg)return mkR(segJoin(sg.concat(r.segs)),{done:false});
   const f0=dayFrom();return f0&&f0<r.from?mkR(segJoin(wSegs(f0,605,r.from-1).concat(r.segs)),{done:false}):r}
-function topicAyat(T,r){return T?(TOP.ayat[T.id]||[]).filter(x=>rSegs(r).some(([f,t])=>inPages(x,f,t))):[]}
-function upcomingAyat(T,r,n){const all=TOP.ayat[T.id]||[];const end=pageEnd(r.to);const after=all.filter(x=>cmpA(x.s,x.a,...end)>=0);return after.concat(all.filter(x=>!after.includes(x)&&!inPages(x,r.from,r.to))).slice(0,n)}
+function topicAyat(T,r,p=curPart(T)){return T?(TOP.ayat[T.id]||[]).filter(x=>inPart(x,p)&&rSegs(r).some(([f,t])=>inPages(x,f,t))):[]}
+function upcomingAyat(T,r,n){const pt=curPart(T);const all=(TOP.ayat[T.id]||[]).filter(x=>inPart(x,pt));const end=pageEnd(r.to);const after=all.filter(x=>cmpA(x.s,x.a,...end)>=0);return after.concat(all.filter(x=>!after.includes(x)&&!inPages(x,r.from,r.to))).slice(0,n)}
 const ayatN=n=>n===1?'آية واحدة':n===2?'آيتان':n<=10?ar(n)+' آيات':ar(n)+' آية';
 const ayRef=x=>Q.s[x.s-1][0]+' '+ar(x.a);
 // one line under the day's wird (home, wird page): the topic and how much of it today holds
 function topicLine(r){const T=curTopic();if(!T||!Q)return null;const n=topicAyat(T,r).length;
-  return el('div',{class:'tline'},'موضوعك: '+T.name+' · '+(n?ayatN(n)+' في ورد اليوم':'لا آيات عنه في ورد اليوم'))}
+  return el('div',{class:'tline'},'موضوعك: '+topicName(T)+' · '+(n?ayatN(n)+' في ورد اليوم':'لا آيات عنه في ورد اليوم'))}
 // the way to today's article, a button beside «اقرأ وردك»
 function topicBtn(){return curTopic()&&wPer()?el('a',{class:'btn',href:'#wird-topic'},'مقال اليوم'):null}
 
@@ -2066,26 +2086,31 @@ function ayahSheet(x,list){const ay=Q.s[x.s-1][1][x.a-1].replace(/^۞\s*/,'');co
     body.replaceChildren(el('div',{class:'srcl'},TSRC[cur]),el('p',{class:'muted'},'…'));
     const r=await tafField(x.k,cur);if(tok!==tafTok)return;
     if(!r||r.err){body.replaceChildren(el('div',{class:'srcl'},TSRC[cur]),el('p',{class:'muted'},r&&r.err?'تعذّر تحميل التفسير الآن. تحقّق من الاتصال، ثم افتح الآية مرة أخرى.':'لا كلام لهذا التفسير عند هذه الآية بعينها.'));return}
-    let grp=null;if(r.from&&r.from!==x.k){const [fs,fa]=r.from.split(':').map(Number);grp=el('div',{class:'grpn'},'فسّرها مع ما قبلها، بدءًا من '+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
+    let grp=null;if(r.from&&r.from!==x.k){const [fs,fa]=r.from.split(':').map(Number);grp=el('div',{class:'grpn'},(cmpA(fs,fa,x.s,x.a)>0?'تفسيرها عند ':'فسّرها مع ما قبلها، بدءًا من ')+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
     tafFill(body,cur+':'+(r.from||x.k),r.t,[el('div',{class:'srcl'},TSRC[cur]),grp],TMORE[cur])};
   const i=list?list.findIndex(y=>y.k===x.k):-1;
   const step=(d,label)=>{const y=i>=0&&list[i+d];return el('button',{class:'btn quiet',type:'button',disabled:!y,onclick:()=>{const m=document.querySelector('.ay[data-k="'+y.k+'"]');if(m){m.scrollIntoView({block:'center'});flash(m)}ayahSheet(y,list)}},label)};
-  const s=sheet((T?T.name+' · ':'')+ayRef(x),
-    el('div',{class:'aytext'},ay,' ',el('span',{class:'an'},'﴿'+ar(x.a)+'﴾')),wirdMarkBtn(x),tabs,body,
+  const s=sheet((T?topicName(T,x)+' · ':'')+ayRef(x),
+    el('div',{class:'aytext'},ay,'\u00a0',el('span',{class:'an'},'﴿'+ar(x.a)+'﴾')),wirdMarkBtn(x),tabs,body,
     list&&list.length>1?el('div',{class:'row tnav'},step(-1,'→ الآية السابقة'),el('span',{class:'muted small'},ar(i+1)+' من '+ar(list.length)),step(1,'الآية التالية ←')):null);
   s.classList.add('tsheet');paint();return s}
 function flash(m){m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}
 
 /* ---- the topic: picker, sources shown at an ayah, the scholars' readings ---- */
 function topicReadings(id){const out=[];if(!BOOKS)return out;for(const b of BOOKS)for(const x of b.readings){const t=x.topic;if(t===id||(Array.isArray(t)&&t.includes(id)))out.push(x)}return out}
-function scholarsBox(T){const rs=topicReadings(T.id);if(!rs.length)return null;const x=rs[dayNum(today())%rs.length];const b=RIDX[x.id].b;
-  return el('section',{class:'schol'},el('h2',null,'من كتب العلماء في '+T.name),
+// the readings of the chosen part come first and give the day's reading; with none of its own, the whole topic's do
+function scholarsBox(T){const all=topicReadings(T.id);if(!all.length)return null;const pt=curPart(T);const own=pt?all.filter(x=>String(x.parts||'').includes(pt[0])):[];
+  const rs=own.concat(all.filter(x=>!own.includes(x)));const x=rs[dayNum(today())%(own.length||rs.length)];const b=RIDX[x.id].b;
+  return el('section',{class:'schol'},el('h2',null,'من كتب العلماء في '+(own.length?topicName(T):T.name)),
     el('a',{class:'scard',href:'#r-'+x.id},el('span',{class:'k'},rs.length>1?'قراءة اليوم في الموضوع':'قراءة في الموضوع'),el('b',null,readTitle(x)),el('span',{class:'muted small'},b.title+' · '+SHORT[b.key]+' · نحو '+ar(mins(x.w))+' دقائق'+(isRead(x.id)?' · قرأتها':''))),
     rs.length>1?el('details',{class:'more'},el('summary',null,'كل قراءات الموضوع ('+ar(rs.length)+')'),el('ul',{class:'rlist'},rs.map(y=>el('li',null,el('a',{href:'#r-'+y.id,class:isRead(y.id)?'read':''},el('span',{class:'n'},isRead(y.id)?icon('check','sm'):'·'),el('span',{class:'tt'},readTitle(y)),el('span',{class:'m'},SHORT[RIDX[y.id].b.key])))))):null)}
+// «الكل» and the parts of a topic; `more(p)` adds to a chip (the article adds today's count), p null for «الكل»
+function partChips(T,cls,changed,more){const cur=curPart(T);return el('div',{class:'chips'+cls,role:'group','aria-label':'أقسام '+T.name},[null,...T.parts].map(p=>el('button',{class:'chip',type:'button','aria-pressed':String(cur===p),onclick:()=>{if(p)S.prefs.topicPart=p[0];else delete S.prefs.topicPart;touch('prefs');changed()}},p?p[1]:'الكل',more?more(p):null)))}
 function topicPicker(changed){const P=S.prefs;const box=el('div',{class:'stack'});
   const draw=()=>{const T=curTopic();const off=P.tafOff||[];
     box.replaceChildren(...[el('p',{class:'muted small',style:'margin:0'},'اختر ما تعيشه الآن، فتُعلَّم آياته في وردك كل يوم، وتقرأ عندها كلام المفسّرين وتتأمّل حالك.'),
-      el('div',{class:'chips',role:'group','aria-label':'الموضوع'},[['',' بلا موضوع'],...TOP.topics.map(t=>[t.id,t.name])].map(([id,nm])=>el('button',{class:'chip',type:'button','aria-pressed':String((P.topic||'')===id&&(!id||!!T)),onclick:()=>{if(id)P.topic=id;else delete P.topic;touch('prefs');draw();if(changed)changed()}},nm.trim()))),
+      el('div',{class:'chips',role:'group','aria-label':'الموضوع'},[['',' بلا موضوع'],...TOP.topics.map(t=>[t.id,t.name])].map(([id,nm])=>el('button',{class:'chip',type:'button','aria-pressed':String((P.topic||'')===id&&(!id||!!T)),onclick:()=>{if(P.topic!==id)delete P.topicPart;if(id)P.topic=id;else delete P.topic;touch('prefs');draw();if(changed)changed()}},nm.trim()))),
+      T&&T.parts?el('div',{class:'field'},el('span',{class:'small muted'},'من «'+T.name+'»'),partChips(T,'',()=>{draw();if(changed)changed()})):null,
       T&&T.desc?el('div',{class:'note'},T.desc):null,
       T?el('div',{class:'field'},el('span',{class:'small muted'},'يظهر عند الآية'),el('div',{class:'chips',role:'group','aria-label':'يظهر عند الآية'},['sa','ik','ta'].map(t=>el('button',{class:'chip',type:'button','aria-pressed':String(!off.includes(t)),onclick:()=>{const o=new Set(P.tafOff||[]);if(o.has(t))o.delete(t);else o.add(t);P.tafOff=[...o];if(!P.tafOff.length)delete P.tafOff;touch('prefs');draw();if(changed)changed()}},off.includes(t)?null:icon('check','sm'),TT[t]))),
         el('span',{class:'small muted'},'السعدي وابن كثير بنصّهما. «تأمّل» خاطرة مقترحة تعين على ربط الآية بحالك، وليست من كلام المفسّرين.')):null].filter(Boolean))};
@@ -2103,20 +2128,24 @@ async function renderWirdTopic(){const v=view();const tok=readTok;const again=!!
   let list=topicAyat(T,r);const inWird=list.length>0;if(!inWird)list=upcomingAyat(T,r,3);
   const on=tabsOn();const art=el('article',{class:'tart'});
   art.append(el('header',{class:'wr-head'},el('div',{class:'k'},'مقال اليوم · صفحة '+segsLabel(rSegs(r))),
-    el('h1',null,inWird?T.name+' في ورد اليوم':T.name+': لا آيات عنه في ورد اليوم'),
+    el('h1',null,inWird?topicName(T)+' في ورد اليوم':topicName(T)+(curPart(T)?': لا آيات اليوم':': لا آيات عنه في ورد اليوم')),
     el('div',{class:'muted small'},inWird?ayatN(list.length)+' من وردك تتصل بالموضوع، مرتبة كما تقرؤها، وعند كل آية كلام المفسّرين فيها.':'هذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت.'),
-    el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},'موضوعك: ',el('b',null,T.name),icon('back','sm flip'))));
+    el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},'موضوعك: ',el('b',null,topicName(T)),icon('back','sm flip'))));
   if(T.desc)art.append(el('p',{class:'tintro'},T.desc));
+  // the parts, each with its count today; the row stays where it was on the screen when the article under it changes
+  if(T.parts)art.append(partChips(T,' tparts',async()=>{const top=$('.tparts .chip').getBoundingClientRect().top;await renderWirdTopic();const b=$('.tparts [aria-pressed=true]');if(b){const row=b.parentNode,off=()=>row.firstChild.getBoundingClientRect().top-top;window.scrollBy(0,off());const d=off();if(d<0)row.style.paddingTop=-d+'px';b.focus({preventScroll:true})}},
+    p=>el('span',{class:'muted small'},' · '+(ar(topicAyat(T,r,p).length||'')||'لا آيات'))));
   // ayat that follow one another are read as one passage, with one heading
   const groups=[];for(const x of list){const g=groups[groups.length-1];const l=g&&g[g.length-1];if(l&&l.s===x.s&&l.a+1===x.a)g.push(x);else groups.push([x])}
+  const gParts=g=>T.parts&&!curPart(T)?[...new Set(g.map(x=>x.p).join(''))].map(c=>(T.parts.find(p=>p[0]===c)||[])[1]).filter(Boolean).join(' · '):'';
   const gRef=g=>g.length>1?ayRef(g[0])+'–'+ar(g[g.length-1].a):ayRef(g[0]);
   if(groups.length>1)art.append(el('nav',{class:'chips tjump','aria-label':'مواضع المقال'},groups.map(g=>el('button',{class:'chip',type:'button',onclick:()=>{const m=art.querySelector('.tsec[data-k="'+g[0].k+'"]');if(m)jumpTo(m)}},gRef(g)))));
   const shown={};let chain=Promise.resolve();let words=0;const timeEl=el('span',null,'');art.querySelector('.wr-head .k').append(timeEl);
   const cw=t=>String(t||'').split(/\s+/).filter(Boolean).length;
-  groups.forEach((g,gi)=>{const gsec=el('section',{class:'tsec','data-k':g[0].k},el('h2',null,el('span',{class:'no'},ar(gi+1)),gRef(g),inWird?null:el('span',{class:'muted small'},' · ص '+ar(pageOfAyah(g[0].s,g[0].a)))));
+  groups.forEach((g,gi)=>{const gsec=el('section',{class:'tsec','data-k':g[0].k},el('h2',null,el('span',{class:'no'},ar(gi+1)),gRef(g),inWird?null:el('span',{class:'muted small'},' · ص '+ar(pageOfAyah(g[0].s,g[0].a))),gParts(g)?el('span',{class:'muted small pt'},gParts(g)):null));
     art.append(gsec);
    g.forEach(x=>{words+=cw(Q.s[x.s-1][1][x.a-1])+cw(on.includes('ta')&&x.n);
-    const sec=el('div',{class:'tsub','data-k':x.k},el('div',{class:'aytext'},Q.s[x.s-1][1][x.a-1].replace(/^۞\s*/,''),' ',el('span',{class:'an'},'﴿'+ar(x.a)+'﴾')));gsec.append(sec);
+    const sec=el('div',{class:'tsub','data-k':x.k},el('div',{class:'aytext'},Q.s[x.s-1][1][x.a-1].replace(/^۞\s*/,''),'\u00a0',el('span',{class:'an'},'﴿'+ar(x.a)+'﴾')));gsec.append(sec);
     for(const f of ['sa','ik']){if(!on.includes(f))continue;const box=el('div',{class:'tafs'},el('div',{class:'srcl'},TSRC[f]),el('p',{class:'muted'},'…'));
       // Ibn Kathir runs long: it opens on request when al-Sa'di is shown too
       const fold=f==='ik'&&on.includes('sa');const holder=fold?el('details',{class:'more tik'},el('summary',null,'تفسير ابن كثير لهذه الآية'),box):box;sec.append(holder);
@@ -2124,7 +2153,7 @@ async function renderWirdTopic(){const v=view();const tok=readTok;const again=!!
         if(!t||t.err){if(fold&&!(t&&t.err)){holder.remove();return}box.replaceChildren(el('div',{class:'srcl'},TSRC[f]),el('p',{class:'muted'},t&&t.err?'تعذّر تحميل التفسير الآن. تحقّق من الاتصال ثم افتح المقال مرة أخرى.':'لا كلام لهذا التفسير عند هذه الآية بعينها.'));return}
         const from=t.from||x.k;const key=f+from;
         if(shown[key]){const note=el('p',{class:'grpn'},(f==='sa'?'السعدي':'ابن كثير')+' فسّرها مع '+shown[key]+'، وكلامه هناك أعلاه.');if(fold)holder.replaceWith(note);else box.replaceChildren(note);return}
-        shown[key]=ayRef(x);let grp=null;if(from!==x.k){const [fs,fa]=from.split(':').map(Number);grp=el('div',{class:'grpn'},'فسّرها مع ما قبلها، بدءًا من '+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
+        shown[key]=ayRef(x);let grp=null;if(from!==x.k){const [fs,fa]=from.split(':').map(Number);grp=el('div',{class:'grpn'},(cmpA(fs,fa,x.s,x.a)>0?'تفسيرها عند ':'فسّرها مع ما قبلها، بدءًا من ')+(fs===x.s?'الآية '+ar(fa):Q.s[fs-1][0]+' '+ar(fa)))}
         // the reading time counts what shows before anything is opened
         if(!fold)words+=cw(TMORE[f]?t.t.slice(0,tafCut(t.t)||t.t.length):t.t);tafFill(box,key.slice(0,2)+':'+from,t.t,[el('div',{class:'srcl'},TSRC[f]),grp],TMORE[f])}).catch(()=>{})}
     if(on.includes('ta')&&x.n){const nb=el('div',{class:'tafs tnote'});tafFill(nb,'ta:'+T.id+':'+x.k,x.n,[el('h3',{class:'aih'},'ما آخذه منها'),el('div',{class:'aib'},'تأمّل مقترح — ليس من كلام المفسّرين')]);sec.append(nb)}
@@ -2147,7 +2176,7 @@ function mushafPage(p,tagged,open,stop){const [s0,a0]=Q.p[p-1];const end=pageEnd
     if(!para){para=el('p',{class:'tx'});box.append(para)}
     const k=s+':'+a;let txt=Q.s[s-1][1][a-1];const quarter=qs.has(k)||txt.startsWith('۞');txt=txt.replace(/^۞\s*/,'');
     const tg=tagged.get(k);
-    const sp=el('span',{class:'ay'+(tg?' tg':''),'data-k':k},quarter&&k!=='1:1'&&k!=='2:1'?el('span',{class:'rub',title:hizbName(hizbAt(s,a))},'۞ '):null,txt,' ',el('span',{class:'an'},'﴿'+ar(a)+'﴾'));
+    const sp=el('span',{class:'ay'+(tg?' tg':''),'data-k':k},quarter&&k!=='1:1'&&k!=='2:1'?el('span',{class:'rub',title:hizbName(hizbAt(s,a))},'۞\u00a0'):null,txt,'\u00a0',el('span',{class:'an'},'﴿'+ar(a)+'﴾'));
     if(tg){sp.setAttribute('role','button');sp.setAttribute('tabindex','0');sp.setAttribute('aria-label','تفسير '+ayRef(tg)+' وتأمّلها');
       sp.addEventListener('click',()=>open(tg));sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(tg)}})}
     para.append(sp,' ');
@@ -2199,13 +2228,13 @@ async function renderWirdRead(){const v=view();const tok=readTok;if(wrKeep==null
     el('h1',null,r.segs.length>1?'صفحة '+segsLabel(r.segs):r.from===r.to?'صفحة '+ar(r.from):'من صفحة '+ar(r.from)+' إلى '+ar(r.to)),
     el('div',{class:'muted small'},Q.s[fs-1][0]+' '+ar(fa)+' – '+Q.s[ls_[0]-1][0]+' '+ar(ls_[1])+' · '+cnt(r.n,'صفحة واحدة','صفحتان','صفحات','صفحة')),
     gap?el('div',{class:'muted small'},gap):null,
-    TOP?el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},T?['موضوعك: ',el('b',null,T.name)]:'اختر موضوعًا تتدبّره في وردك',icon('back','sm flip')):null);
+    TOP?el('button',{class:'topicpill',type:'button',onclick:()=>topicSheet()},T?['موضوعك: ',el('b',null,topicName(T))]:'اختر موضوعًا تتدبّره في وردك',icon('back','sm flip')):null);
   const kids=[head];
   if(T){const card=el('div',{class:'tcard'});
-    if(list.length){card.append(el('div',{class:'lead'},(two?'في وردك الثاني عن ':r.ahead?'في ورد الغد عن ':'في وردك اليوم عن ')+T.name+': '+ayatN(list.length)),el('div',{class:'muted small'},'معلّمة في النص. المس الآية لتقرأ تفسيرها، أو اقرأها كلها في مقال واحد.'),
+    if(list.length){card.append(el('div',{class:'lead'},(two?'في وردك الثاني عن ':r.ahead?'في ورد الغد عن ':'في وردك اليوم عن ')+topicName(T)+': '+ayatN(list.length)),el('div',{class:'muted small'},'معلّمة في النص. المس الآية لتقرأ تفسيرها، أو اقرأها كلها في مقال واحد.'),
       el('div',{class:'chips'},list.map(x=>el('button',{class:'chip',type:'button',onclick:()=>{const m=document.querySelector('.ay[data-k="'+x.k+'"]');if(m){jumpTo(m);flash(m)}}},ayRef(x)))),
-      r.ahead||two?null:el('a',{class:'btn primary',href:'#wird-topic',style:'margin-top:12px'},'اقرأ مقال اليوم عن '+T.name))}
-    else{const up=two?[]:upcomingAyat(T,r,3);card.append(el('div',{class:'lead'},'لا آيات في '+(two?'وردك الثاني اليوم':r.ahead?'ورد الغد':'ورد اليوم')+' عن '+T.name),el('div',{class:'muted small'},up.length?'اقرأ وردك بقلب حاضر. وهذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت:':'اقرأ وردك بقلب حاضر.'),
+      r.ahead||two?null:el('a',{class:'btn primary',href:'#wird-topic',style:'margin-top:12px'},'اقرأ مقال اليوم عن '+topicName(T)))}
+    else{const up=two?[]:upcomingAyat(T,r,3);card.append(el('div',{class:'lead'},'لا آيات في '+(two?'وردك الثاني اليوم':r.ahead?'ورد الغد':'ورد اليوم')+' عن '+topicName(T)),el('div',{class:'muted small'},up.length?'اقرأ وردك بقلب حاضر. وهذه أقرب آيات الموضوع فيما يأتي من وردك، تقرؤها الآن إن شئت:':'اقرأ وردك بقلب حاضر.'),
       up.length?el('div',{class:'chips'},up.map(x=>el('button',{class:'chip',type:'button',onclick:()=>ayahSheet(x,up)},ayRef(x),el('span',{class:'muted small'},' · ص '+ar(pageOfAyah(x.s,x.a)))))):null)}
     kids.push(card)}
   const pages=el('div',{class:'mushaf'+(wrCan?' mk':'')});
@@ -2238,7 +2267,7 @@ function wirdDone(r){const e=$('.wr-end');const off=e?e.getBoundingClientRect().
 function wirdBar(r){let bar=$('.abar');if(bar)bar.remove();
   const done=r.done?el('span',{class:'tick',style:'padding-inline:8px'},icon('check'),'أتممته'):el('span',{class:'muted small',style:'padding-inline:8px;white-space:nowrap'},(r.two?'الورد الثاني':r.ahead?'ورد الغد':'ورد اليوم')+' · '+pagesN(r.n));
   const T=curTopic();
-  const tb=TOP?el('button',{class:'btn quiet',type:'button',style:'min-width:0;overflow:hidden','aria-label':'الموضوع','title':'الموضوع',onclick:()=>topicSheet()},el('span',{class:'tname'},T?T.name:'الموضوع')):null;
+  const tb=TOP?el('button',{class:'btn quiet',type:'button',style:'min-width:0;overflow:hidden','aria-label':'الموضوع','title':'الموضوع',onclick:()=>topicSheet()},el('span',{class:'tname'},T?topicName(T):'الموضوع')):null;
   const aa=el('button',{class:'btn quiet ib',type:'button','aria-label':'إعدادات القراءة',title:'إعدادات القراءة',onclick:()=>prefsSheet(false)},icon('type'));
   bar=el('div',{class:'abar'},el('div',{class:'progress'},el('i')),el('div',{class:'wrap'},done,tb,el('span',{class:'spacer'}),aa));document.body.append(bar);onScroll()}
 
@@ -2279,7 +2308,7 @@ async function renderHifz(){const v=view();v.replaceChildren(el('div',{class:'em
   v.replaceChildren(...kids)}
 function versesBox(segs,open){const box=el('div',{class:'ayat',hidden:!open});
   for(const g of segs){const ay=Q.s[g[0]-1][1];if(g[1]===1&&g[0]!==1&&g[0]!==9)box.append(el('div',{style:'text-align:center'},'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'));
-    for(let a=g[1];a<=g[2];a++)box.append(ay[a-1],' ',el('span',{class:'an'},'﴿'+ar(a)+'﴾'),' ')}
+    for(let a=g[1];a<=g[2];a++)box.append(ay[a-1],'\u00a0',el('span',{class:'an'},'﴿'+ar(a)+'﴾'),' ')}
   return box}
 const pieceMeta=p=>{const t=dayNum(today()),w=Object.keys(p.weak||{}).length,d=stepDays(p);
   return (hzRecent(p,t)?'مع القريب كل يوم حتى '+fmtDate(dayStr(dayNum(p.since)+HZ_RECENT)):'المراجعة القادمة: '+fmtDate(p.due)+' · '+(d===1?'كل يوم':'كل '+ar(d)+(d<=10?' أيام':' يومًا')))+(w?' · مواضع التعثّر: '+ar(w):'')};

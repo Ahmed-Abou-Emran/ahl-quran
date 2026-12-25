@@ -1,63 +1,41 @@
-# Assemble site/data/topics.json and site/data/tafsir/<juz>.json from topics/<id>.json + tafsir/*.json
+# Update one topic in data/topics.json and add its tafsir to data/tafsir/<juz>.json.
+# usage: python3 -I build_topics.py <repo or site dir> <topic.json> <saadi.json> <ibnkathir.json>
+#   topic.json: {"id","ayat":[["s:a","note","zt"?],…]} sorted in mushaf order
+#   saadi/ibnkathir.json: {"s:a": text | "@s:a0"} (quran.com API v4 resources 91 and 14, cleaned, one key per ayah)
+# Texts already in data/tafsir win over the fetched ones: some were realigned by hand. FIX holds this topic's own realignments.
 import json, os, sys
-B = os.path.dirname(os.path.abspath(__file__))
-Q = json.load(open(f'{B}/site/data/quran.json', encoding='utf-8'))
-SA = json.load(open(f'{B}/tafsir/saadi.json', encoding='utf-8'))
-IK = json.load(open(f'{B}/tafsir/ibnkathir.json', encoding='utf-8'))
-TOPICS = [
-    ('rizq', 'الرزق والتوكل', 'الرزق بأنواعه، والسعي، والتوكل على الله، والقناعة والإنفاق والشكر.'),
-    ('sabr', 'الصبر والابتلاء', 'الابتلاء وحكمته، وصبر الأنبياء، والفرج بعد الشدة، والرضا بالقضاء.'),
-    ('tawba', 'التوبة والذنوب', 'مغفرة الله ورحمته، والاستغفار، وأثر الذنوب على القلب، والرجوع بعد الزلة.'),
-    ('usra', 'الأسرة والذرية', 'الزوجان، وبر الوالدين، والذرية وتربيتها والدعاء لها، وصلة الرحم.'),
-]
-starts = [tuple(x) for x in Q['j']]  # juz starts [s,a]
-def juz(s, a):
-    j = 0
-    for i, st in enumerate(starts):
-        if (s, a) >= st: j = i + 1
-    return j
-def root(T, k):
-    seen = 0
-    while isinstance(T.get(k), str) and T[k].startswith('@') and seen < 50:
-        k = T[k][1:]; seen += 1
+SITE, TOPIC, SAF, IKF = sys.argv[1:5]
+load = lambda p: json.load(open(p, encoding='utf-8'))
+def save(p, d): open(p, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+META = {'usra': dict(name='قرّة أعين', desc='الزواج والمودّة وحسن العشرة، وبرّ الوالدين وصلة الرحم، وتربية الأولاد والدعاء لهم.',
+                     parts=[['z', 'الزواج'], ['u', 'الأسرة'], ['t', 'التربية']])}
+# the source's own text at these keys only repeats the ayah; the next ayah's text explains both
+FIX = {('sa', '11:72'): '@11:73', ('sa', '26:88'): '@26:89', ('ik', '12:97'): '@12:98', ('ik', '15:55'): '@15:56', ('ik', '80:34'): '@80:35'}
+Q = load(f'{SITE}/data/quran.json'); T = load(f'{SITE}/data/topics.json'); d = load(TOPIC)
+starts = [tuple(x) for x in Q['j']]
+key = lambda k: tuple(map(int, k.split(':')))
+juz = lambda k: sum(key(k) >= st for st in starts)
+F = {j: load(f'{SITE}/data/tafsir/{j}.json') for j in range(1, 31)}
+SRC = {'sa': load(SAF), 'ik': load(IKF)}
+for j, f in F.items():
+    for k, e in f.items():
+        for s, v in e.items(): SRC[s][k] = v
+for (s, k), v in FIX.items(): SRC[s][k] = v
+def root(s, k):
+    n = 0
+    while SRC[s].get(k, '').startswith('@') and n < 50: k = SRC[s][k][1:]; n += 1
     return k
-
-out = {'topics': [], 'ayat': {}}
-files = {}
-for tid, name, desc in TOPICS:
-    p = f'{B}/topics/{tid}.json'
-    if not os.path.exists(p):
-        print('missing', p); continue
-    d = json.load(open(p, encoding='utf-8'))
-    rows = []
-    for k, note in d['ayat']:
-        s, a = map(int, k.split(':'))
-        assert 1 <= s <= 114 and 1 <= a <= len(Q['s'][s - 1][1]), k
-        rows.append([k, note])
-    rows.sort(key=lambda r: tuple(map(int, r[0].split(':'))))
-    out['topics'].append({'id': tid, 'name': name, 'desc': desc})
-    out['ayat'][tid] = rows
-    for k, _ in rows:
-        s, a = map(int, k.split(':'))
-        f = files.setdefault(juz(s, a), {})
-        e = f.setdefault(k, {})
-        for key, T in (('sa', SA), ('ik', IK)):
-            r = root(T, k)
-            if r == k:
-                e[key] = T[k]
-            else:
-                e[key] = '@' + r
-                rs, ra = map(int, r.split(':'))
-                # make the pointer resolvable inside this file
-                g = f.setdefault(r, {})
-                if key not in g or g[key].startswith('@'):
-                    g[key] = T[r]
-os.makedirs(f'{B}/site/data/tafsir', exist_ok=True)
-for fn in os.listdir(f'{B}/site/data/tafsir'):
-    os.remove(f'{B}/site/data/tafsir/{fn}')
-tot = 0
-for j, f in sorted(files.items()):
-    s = json.dumps(f, ensure_ascii=False, separators=(',', ':'))
-    open(f'{B}/site/data/tafsir/{j}.json', 'w', encoding='utf-8').write(s); tot += len(s.encode())
-json.dump(out, open(f'{B}/site/data/topics.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print({t: len(v) for t, v in out['ayat'].items()}, 'tafsir files', len(files), 'bytes', tot)
+rows = d['ayat']; assert [key(r[0]) for r in rows] == sorted({key(r[0]) for r in rows})
+for r in rows:
+    k = r[0]; s, a = key(k); assert 1 <= a <= len(Q['s'][s - 1][1]), k
+    for src in ('sa', 'ik'):
+        if k not in SRC[src]: continue
+        m = root(src, k); F[juz(k)].setdefault(k, {})[src] = SRC[src][k] if m == k else '@' + m
+        # the page looks a pointer up in the file of the juz it points into
+        if m != k: F[juz(m)].setdefault(m, {})[src] = SRC[src][m]
+for t in T['topics']:
+    if t['id'] == d['id']: t.update(META[d['id']])
+T['ayat'][d['id']] = rows
+save(f'{SITE}/data/topics.json', T)
+for j, f in F.items(): save(f'{SITE}/data/tafsir/{j}.json', f)
+print(d['id'], len(rows), 'ayat · tafsir', round(sum(os.path.getsize(f'{SITE}/data/tafsir/{j}.json') for j in F) / 1048576, 2), 'MB')
